@@ -1,0 +1,26 @@
+
+:root {
+  --brand-dark: #0A0D12;        
+  --brand-charcoal: #131924;    
+  --brand-midnight: #1B2434;    
+  --brand-light: #F7F9FC;       
+  --brand-paper: #FFFFFF;       
+  --brand-warm: #F8FAFC;        
+  --brand-titanium: #D2DBE6;    
+  --brand-silver: #94A3B8;      
+  --brand-sage: #EDF7F2;        
+  --brand-sand: #F4EEE5;        
+  --brand-blue: #2F63FF;        
+  --brand-emerald: #15966A;     
+  --brand-forest: #0F6E4E;      
+  --brand-lime: #5CC86B;        
+  --brand-teal: #0E8A7D;        
+  --brand-cyan: #0EA5E9;        
+  --brand-purple: #2563EB;      
+  --brand-amber: #F59E0B;       
+  --brand-orange: #F28C38;      
+  --brand-copper: #EA6D28;      
+  --brand-leaf: #4CAF50;        
+  --brand-accent: #2F63FF;      
+  --brand-on-accent: #FFFFFF;   
+}

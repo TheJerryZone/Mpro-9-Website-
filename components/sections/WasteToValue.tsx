@@ -1,0 +1,207 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLang, useT } from "../../lib/i18n";
+import { wasteToValueStages } from "../../lib/content";
+import { H } from "../ui";
+
+export default function WasteToValue({ embedded = false }: { embedded?: boolean }) {
+  const { lang } = useLang();
+  const t = useT();
+  const rootRef = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [inView, setInView] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const manualOverrideRef = useRef(false);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || embedded || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({ trigger: el, start: 'top 50%', end: 'bottom 25%', onToggle: self => setInView(self.isActive) });
+      const media = gsap.matchMedia();
+      media.add('(min-width: 1024px) and (min-height: 720px)', () => {
+        ScrollTrigger.create({ trigger: el, start: 'top 90px', end: () => '+=' + Math.round(window.innerHeight * 2), pin: contentRef.current, pinSpacing: true, invalidateOnRefresh: true, onUpdate: self => {
+          if(manualOverrideRef.current) return;
+          const step = Math.min(7, Math.floor(self.progress * 8));
+          setSelected(prev => Math.max(prev, step));
+        } });
+      });
+    }, el);
+    return () => ctx.revert();
+  }, [embedded]);
+
+  useEffect(() => {
+    if(!inView || !autoPlay || selected >= wasteToValueStages.length - 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => {
+      if(!document.hidden) setSelected(prev => Math.min(wasteToValueStages.length - 1, prev + 1));
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, [inView, autoPlay, selected]);
+
+  const pickStage = (idx: number) => {
+    manualOverrideRef.current = true;
+    setAutoPlay(false);
+    setSelected(idx);
+  };
+
+  const stage = wasteToValueStages[selected];
+  const progressPct = ((selected + 1) / wasteToValueStages.length) * 100;
+
+  const content = (
+    <>
+      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div>
+          <p className="text-xs font-bold tracking-[0.08em] text-lime">
+            {t("FROM WASTE TO VALUE", "من النفايات إلى قيمة")}
+          </p>
+          <H className="text-4xl leading-tight md:text-5xl">{t("A Traceable Journey in Eight Steps.", "رحلة قابلة للتتبع في ثماني خطوات.")}</H>
+        </div>
+        <p className="max-w-xl text-sm leading-relaxed text-silver md:text-base">
+          {t(
+            "Every stage produces data. Each data point brings you closer to documented environmental and economic value.",
+            "كل مرحلة تُنتج بيانات. وكل نقطة بيانات تقرّبك من قيمة بيئية واقتصادية موثقة."
+          )}
+        </p>
+      </div>
+
+      <div className="mt-6 flex items-center justify-between gap-4 text-xs text-silver">
+        <span>{t("Scroll or let the eight-step journey play. Select a step to pause.", "مرّر أو شاهد الرحلة تلقائياً. اختر خطوة للإيقاف.")}</span>
+        <button type="button" aria-pressed={autoPlay && selected !== 7} className="motion-autoplay-control rounded-full border border-white/25 px-4 py-2 text-paper" onClick={() => { manualOverrideRef.current = false; if(selected === 7) { setSelected(0); setAutoPlay(true); } else { setAutoPlay(v => !v); } }}>{selected === 7 ? t("Replay journey", "إعادة الرحلة") : autoPlay ? t("Pause", "إيقاف") : t("Play journey", "تشغيل الرحلة")}</button>
+      </div>
+      <div className="mt-6 hidden lg:block">
+        <div className="grid grid-cols-8 gap-2" role="tablist" aria-label={t("Waste to value stages", "مراحل التحويل إلى قيمة")}>
+          {wasteToValueStages.map((s, idx) => {
+            const active = idx === selected;
+            const passed = idx < selected;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => pickStage(idx)}
+                className={`group flex flex-col items-start rounded-xl border p-2.5 text-start transition-all ${
+                  active
+                    ? "border-orange bg-midnight text-paper shadow-lg"
+                    : passed
+                    ? "border-emerald/35 bg-charcoal text-titanium"
+                    : "border-white/10 bg-[#121720] text-silver hover:border-white/25 hover:text-paper"
+                }`}
+              >
+                <span
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
+                    active ? "bg-orange text-ink" : passed ? "bg-emerald/25 text-lime" : "bg-white/10 text-silver"
+                  }`}
+                >
+                  {s.num}
+                </span>
+                <span className="mt-2 text-xs font-semibold leading-snug">{s.title[lang]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-white/12 bg-[#141A24] p-7 lg:p-8" role="tabpanel">
+          <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-3 text-xs">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stage.color }} aria-hidden="true" />
+              <span className="font-medium text-titanium">
+                {t("Step", "الخطوة")} {stage.num} {t("of 8", "من ٨")}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={selected === 0}
+                onClick={() => pickStage(Math.max(0, selected - 1))}
+                className="rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium disabled:opacity-30 hover:bg-white/10"
+              >
+                {t("Previous", "السابق")}
+              </button>
+              <button
+                type="button"
+                disabled={selected === wasteToValueStages.length - 1}
+                onClick={() => pickStage(Math.min(wasteToValueStages.length - 1, selected + 1))}
+                className="rounded-full border border-white/15 px-3.5 py-1 text-xs font-medium disabled:opacity-30 hover:bg-white/10"
+              >
+                {t("Next", "التالي")}
+              </button>
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={stage.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="min-h-[185px] grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center"
+            >
+              <div>
+                <h3 className="text-2xl font-bold tracking-tight text-paper md:text-3xl">{stage.title[lang]}</h3>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-silver">{stage.body[lang]}</p>
+              </div>
+              <div className="rounded-xl border border-emerald/35 bg-ink p-5">
+                <p className="text-xs font-bold text-lime">
+                  {t("Documented Output", "المخرج الموثّق")}
+                </p>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-paper">{stage.output[lang]}</p>
+                <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-cyan via-orange to-lime transition-all duration-500" style={{ width: `${progressPct}%` }} />
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </div>
+
+      <ol className="mt-8 space-y-3 lg:hidden">
+        {wasteToValueStages.map((s, idx) => {
+          const active = idx === selected;
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                aria-expanded={active}
+                onClick={() => pickStage(idx)}
+                className={`w-full rounded-xl border p-4 text-start transition-colors ${
+                  active ? "border-orange bg-midnight" : "border-white/10 bg-[#141A24]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-cyan">
+                    {s.num} · {s.title[lang]}
+                  </span>
+                  <span className="text-sm text-silver">{active ? "−" : "+"}</span>
+                </div>
+                <h3 className="mt-1 text-base font-bold text-paper">{s.title[lang]}</h3>
+                {active && (
+                  <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-sm">
+                    <p className="text-silver">{s.body[lang]}</p>
+                    <p className="font-medium text-lime">
+                      {t("Output:", "المخرج:")} {s.output[lang]}
+                    </p>
+                  </div>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <section ref={rootRef} id="waste-to-value" className="bg-ink text-paper wrap border-t border-white/10 py-8 lg:py-10">
+      <div ref={contentRef} className="waste-journey-stage bg-ink py-2">{content}</div>
+    </section>
+  );
+}
