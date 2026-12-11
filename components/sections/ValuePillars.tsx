@@ -19,7 +19,7 @@ export default function ValuePillars() {
   const [p1, p2, p3, p4] = pillars;
 
   return (
-    <section className="on-light bg-surface text-ink wrap border-t border-black/10 py-20 lg:py-32">
+    <section data-home-animation="pillars" className="on-light bg-surface text-ink wrap border-t border-black/10 py-20 lg:py-32">
       <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <H className="text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.08]">{t("Four Pillars That Deliver Measurable Value.", "أربع ركائز تقدم قيمة قابلة للقياس.")}</H>
         <p className="reveal max-w-xl text-lg leading-relaxed text-ink/75">

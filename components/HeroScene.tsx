@@ -774,9 +774,9 @@ export default function HeroScene() {
           }}
         />
 
-        <div className="wrap relative z-10 flex min-h-[100svh] flex-col justify-between pt-24 pb-24 md:pt-28 md:pb-28 lg:h-full">
-          <div className="grid flex-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            <div ref={headlineRef} className="lg:col-span-6">
+        <div className="wrap relative z-10 flex min-h-[100svh] flex-col justify-between pt-20 pb-10 sm:pt-24 sm:pb-16 md:pt-28 md:pb-24 lg:h-full">
+          <div className="grid flex-1 items-end gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div ref={headlineRef} className="max-w-md lg:col-span-4">
               <div
                 data-hero-anim
                 className="mb-4 inline-flex items-center gap-2.5 text-sm font-bold tracking-[0.22em] text-white/95 sm:text-base"
@@ -791,7 +791,7 @@ export default function HeroScene() {
 
               <h1
                 data-hero-anim
-                className="text-4xl font-bold leading-[1.04] text-white drop-shadow-[0_4px_24px_rgba(5,9,20,0.85)] sm:text-5xl lg:text-[4rem]"
+                className="text-3xl font-bold leading-[1.04] text-white drop-shadow-[0_4px_24px_rgba(5,9,20,0.85)] sm:text-4xl lg:text-[3.35rem]"
                 style={{
                   fontFamily: '"Archivo Variable", "Manrope Variable", sans-serif',
                   fontVariationSettings: '"wdth" 114, "wght" 780',
@@ -814,7 +814,7 @@ export default function HeroScene() {
 
               <p
                 data-hero-anim
-                className="mt-5 max-w-lg text-base leading-relaxed text-slate-100 drop-shadow-[0_2px_12px_rgba(5,9,20,0.8)] sm:text-lg"
+                className="mt-3 max-w-sm text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_12px_rgba(5,9,20,0.8)] sm:mt-4 sm:text-base"
               >
                 {t(
                   "Turning Waste into Environmental and Economic Value. We unite industrial automation, robotics, optical vision AI, and operational software for governments and enterprises.",
@@ -824,7 +824,7 @@ export default function HeroScene() {
 
               <div
                 data-hero-anim
-                className="mt-8 flex flex-wrap items-center gap-3"
+                className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7"
               >
                 <Link href="/services" className="btn btn-blue">
                   <span>{t("Explore Solutions", "استكشف الحلول")}</span>
@@ -839,8 +839,8 @@ export default function HeroScene() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 lg:flex lg:flex-col lg:items-end lg:justify-center">
-              <div className="w-full max-w-sm space-y-3">
+            <div className="lg:col-span-4 lg:col-start-9 lg:flex lg:flex-col lg:items-end lg:justify-center">
+              <div className="grid w-full grid-cols-2 gap-2 sm:gap-2.5 lg:block lg:max-w-[300px] lg:space-y-3">
                 {FOCUS_NOTES.map((note, idx) => {
                   const isActive = idx === activeIndex;
                   return (

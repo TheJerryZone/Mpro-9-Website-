@@ -97,6 +97,21 @@
   .dot span { display: none; }
   .scrim { background: linear-gradient(0deg, rgba(8, 9, 13, 0.92) 0, rgba(8, 9, 13, 0.6) 38%, transparent 58%); }
 }
+@media (max-width: 640px) {
+  .brand { top: 84px; font-size: 10px; }
+  .board { top: 84px; width: 152px; font-size: 8.5px; }
+  .row { padding: 5px 8px; }
+  .row > span:last-child { font-size: 10px; }
+  .intro { bottom: 64px; max-width: calc(100% - 28px); }
+  .intro h2 { font-size: clamp(26px, 7.5vw, 36px); }
+  .intro p { font-size: 13px; }
+  .card { bottom: 58px; width: calc(100% - 28px); }
+  .card h3 { font-size: clamp(24px, 6.8vw, 32px); }
+  .stats { gap: 16px; margin: 10px 0 8px; padding: 8px 0; }
+  .stats strong { font-size: 15px; }
+  .card p { font-size: 12.5px; line-height: 1.45; }
+  .line { bottom: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hint i { animation: none; }
   .card { transition: none; }

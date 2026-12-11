@@ -70,9 +70,9 @@ export default function ServiceDashboard({ kind }: { kind: "wastraq" | "karbantr
     });
     return () => media.revert();
   }, [kind, t("en", "ar")]);
-  return <div className="svc-laptop">
-    <div className="svc-laptop-screen">
-      <span className="svc-laptop-camera" aria-hidden="true" />
+  return <div className="svc-tablet">
+    <div className="svc-tablet-screen">
+      <span className="svc-tablet-camera" aria-hidden="true" />
       <div ref={root} className="svc-dash" data-product={kind}>
     <header className="svc-dash-head"><div className="svc-dash-brand"><span className="svc-dash-logo">{carbon ? "KARBANTRAQ" : "WASTRAQ"}</span><div><h3>{carbon ? t("karbantraq · Carbon Intelligence (concept)", "karbantraq · ذكاء الكربون (مفهوم)") : t("app.wastraq · Municipal Dashboard (demo)", "app.wastraq · لوحة البلدية (عرض توضيحي)")}</h3><p>{t("Illustrative software workspace", "مساحة عمل برمجية توضيحية")}</p></div></div><span className={`svc-status ${carbon ? "svc-status-dev" : ""}`}>{carbon ? t("UNDER DEVELOPMENT", "قيد التطوير") : t("AVAILABLE / FLAGSHIP", "متاح / المنصة الرائدة")}</span></header>
     <div className="svc-dash-body"><aside className="svc-dash-side" aria-hidden="true"><span>{t("Overview", "نظرة عامة")}</span><span>{carbon ? t("Emissions", "الانبعاثات") : t("Collection", "الجمع")}</span><span>{carbon ? t("Nature monitoring", "مراقبة الطبيعة") : t("Fleet & routing", "الأسطول والمسارات")}</span><span>{t("Activity records", "سجلات النشاط")}</span><span>{t("Reporting", "التقارير")}</span><span style={{ marginTop: "auto", fontSize: 9 }}>DEMO WORKSPACE</span></aside><div className="svc-dash-main">
@@ -116,11 +116,10 @@ export default function ServiceDashboard({ kind }: { kind: "wastraq" | "karbantr
     <footer className="svc-dash-disclaimer">{carbon ? t("Interface concept under development – dummy figures.", "تصور واجهة قيد التطوير – أرقام وهمية.") : t("Illustrative interface with dummy figures – not actual data.", "واجهة توضيحية بأرقام وهمية – ليست بيانات فعلية.")}</footer>
       </div>
     </div>
-    <div className="svc-laptop-base" aria-hidden="true" />
   </div>;
 }
 
-export function WastraqDataFlow() {
+export function WastraqDataFlow({ includePlatform = true }: { includePlatform?: boolean } = {}) {
   const t = useT();
   const stages = [
     [t("Source", "المصدر"), t("Bins, sites, generators", "الحاويات والمواقع ومصادر النفايات")],
@@ -130,5 +129,6 @@ export function WastraqDataFlow() {
     ["MRF", t("Outputs & quality", "المخرجات والجودة")],
     [t("Platform", "المنصة"), t("Analytics & reports", "التحليلات والتقارير")],
   ];
-  return <ol className="svc-data-flow" aria-label={t("WASTRAQ six-stage data flow", "تدفق بيانات WASTRAQ من ست مراحل")}>{stages.map(([stage, description], index) => <li key={stage} data-service-reveal data-service-order={index}><small>0{index + 1}</small><strong>{stage}</strong><p>{description}</p>{index < stages.length - 1 && <span className="svc-flow-connector" data-service-line aria-hidden="true"><svg viewBox="0 0 32 12"><path d="M0 6 H29 M24 1 L29 6 L24 11" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>}</li>)}</ol>;
+  const visibleStages = includePlatform ? stages : stages.slice(0, 5);
+  return <ol className="svc-data-flow" aria-label={t("WASTRAQ data flow", "تدفق بيانات WASTRAQ")}>{visibleStages.map(([stage, description], index) => <li key={stage} data-service-reveal data-service-order={index}><small>0{index + 1}</small><strong>{stage}</strong><p>{description}</p>{index < visibleStages.length - 1 && <span className="svc-flow-connector" data-service-line aria-hidden="true"><svg viewBox="0 0 32 12"><path d="M0 6 H29 M24 1 L29 6 L24 11" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></span>}</li>)}</ol>;
 }

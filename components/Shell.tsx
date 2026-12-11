@@ -19,11 +19,27 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ anchors: true });
+    const lenis = new Lenis({ anchors: true, duration: 1.05 });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    const lock = () => lenis.stop();
+    const unlock = () => lenis.start();
+    const scrollTo = (event: Event) => {
+      const detail = (event as CustomEvent<{ top?: number; duration?: number }>).detail;
+      if (typeof detail?.top !== "number") return;
+      lenis.scrollTo(detail.top, { duration: detail.duration ?? 1.1, immediate: false });
+    };
+    window.addEventListener("mpro9-lenis-lock", lock);
+    window.addEventListener("mpro9-lenis-unlock", unlock);
+    window.addEventListener("mpro9-smooth-scroll", scrollTo);
+    return () => {
+      window.removeEventListener("mpro9-lenis-lock", lock);
+      window.removeEventListener("mpro9-lenis-unlock", unlock);
+      window.removeEventListener("mpro9-smooth-scroll", scrollTo);
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
   }, [path]);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -55,6 +71,85 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           scrollTrigger: { trigger: el, start: "top 86%", once: true },
         });
       });
+      if (path === "/") {
+        const home = document.querySelector<HTMLElement>("[data-home-page]");
+        if (home) {
+          const sections = Array.from(home.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
+          sections.forEach((section, index) => {
+            if (index === 1) return;
+            const variant = section.dataset.homeAnimation;
+            const targets = Array.from(section.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
+            if (!targets.length) return;
+            const fromVars: gsap.TweenVars =
+              variant === "pillars"
+                ? { y: 34, rotationX: -3, transformPerspective: 900, transformOrigin: "50% 0" }
+                : variant === "solutions"
+                ? { x: -48, rotation: -1.2 }
+                : variant === "journey"
+                ? { x: -34, rotationY: -6, transformPerspective: 1000, transformOrigin: "0 50%" }
+                : variant === "impact"
+                ? { x: 48, rotation: 1.2 }
+                : variant === "insights"
+                ? { y: 28, scale: 0.95, rotation: -1.8, transformOrigin: "50% 100%" }
+                : { y: 24, filter: "blur(2px)" };
+            gsap.from(targets, {
+              ...fromVars,
+              duration: 0.7,
+              stagger: targets.length > 1 ? 0.06 : 0,
+              ease: "power3.out",
+              clearProps: "transform,filter,transformOrigin",
+              scrollTrigger: { trigger: section, start: "top 90%", once: true },
+            });
+          });
+        }
+      } else if (path !== "/about") {
+        const aboutPresets: gsap.TweenVars[] = [
+          { x: -56, y: 0, rotation: -3, scale: 0.96, filter: "blur(6px)" },
+          { x: 56, y: 0, rotation: 3, scale: 0.96, filter: "blur(6px)" },
+          { x: 0, y: 24, rotation: 0, scale: 0.9, filter: "blur(8px)" },
+          { x: 0, y: 40, rotation: -2, scale: 0.95, filter: "blur(6px)" },
+        ];
+        const mainSections = gsap.utils.toArray<HTMLElement>("main section");
+        mainSections.forEach((section, index) => {
+          if (index === 0) return;
+          if (
+            section.classList.contains("svc-integrated-chain") ||
+            section.classList.contains("project-archive-embed") ||
+            section.hasAttribute("data-reveal-group") ||
+            section.querySelector("[data-service-reveal], [data-reveal-group], [data-choreo], .reveal")
+          ) {
+            return;
+          }
+          const inner = section.querySelector<HTMLElement>(".wrap, .svc-inner") ?? section;
+          const targets = Array.from(inner.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
+          if (!targets.length) return;
+          const preset = aboutPresets[index % aboutPresets.length];
+          gsap.from(targets, {
+            ...preset,
+            opacity: 0,
+            duration: 0.8,
+            stagger: targets.length > 1 ? 0.08 : 0,
+            ease: "power3.out",
+            immediateRender: false,
+            clearProps: "transform,opacity,filter",
+            scrollTrigger: { trigger: section, start: "top 86%", once: true },
+          });
+        });
+      }
+
+      const footerEl = document.querySelector<HTMLElement>("footer.footer-shell");
+      if (footerEl) {
+        gsap.from(footerEl.children, {
+          y: 18,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.06,
+          ease: "power2.out",
+          immediateRender: false,
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: footerEl, start: "top 92%", once: true },
+        });
+      }
     });
     const refresh = () => ScrollTrigger.refresh();
     const id = setTimeout(refresh, 300);

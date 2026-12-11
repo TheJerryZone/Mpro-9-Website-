@@ -1,4 +1,5 @@
 "use client";
+import { useRef } from "react";
 import Link from "next/link";
 import { useLang, useT } from "../lib/i18n";
 import { contact, solutions } from "../lib/content";
@@ -6,15 +7,30 @@ import { routes } from "./Nav";
 import { serviceHref } from "../lib/service-navigation";
 
 function ProminentWordmark() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
-      className="group footer-wordmark relative mx-auto mt-14 w-full overflow-hidden pt-10 pb-2"
+      ref={ref}
+      onMouseMove={handleMove}
+      className="footer-wordmark relative mx-auto mt-14 w-full overflow-hidden pt-10 pb-2"
       dir="ltr"
       aria-label="MPRO9"
       tabIndex={0}
     >
-      <span className="display block select-none whitespace-nowrap text-center text-[clamp(3.6rem,14.5vw,11.5rem)] leading-[0.88] tracking-[-0.03em]" aria-hidden="true">
-        {[..."MPRO9"].map((letter, index) => <span className="footer-wordmark-letter" key={`${letter}-${index}`} tabIndex={0}>{letter}</span>)}
+      <span className="footer-wordmark-base display block select-none whitespace-nowrap text-center text-[clamp(3.6rem,14.5vw,11.5rem)] leading-[0.88] tracking-[-0.03em]" aria-hidden="true">
+        MPRO 9
+      </span>
+      <span className="footer-wordmark-glow display pointer-events-none absolute inset-x-0 bottom-2 block select-none whitespace-nowrap text-center text-[clamp(3.6rem,14.5vw,11.5rem)] leading-[0.88] tracking-[-0.03em]" aria-hidden="true">
+        MPRO 9
       </span>
     </div>
   );

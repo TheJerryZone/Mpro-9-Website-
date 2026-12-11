@@ -7,6 +7,7 @@ import { contact, leaders } from "../../lib/content";
 import { FieldDef, Fields, Honeypot, useSend, useValidate, Values } from "../form";
 import DubaiRide from "../dubai-ride/DubaiRide";
 import FourPillarsSequence from "../sections/FourPillarsSequence";
+import AboutCapabilityVisual from "../sections/AboutCapabilityVisual";
 import { Cta, H, Section } from "../ui";
 import { useAboutMotion } from "../sections/useAboutMotion";
 import styles from "./About.module.css";
@@ -509,10 +510,11 @@ export default function About() {
             className={`${styles.capDetail} flex flex-col justify-between rounded-2xl border p-7 sm:p-9`}
             style={{ borderColor: `${capabilities[activeCap].accent}55` }}
           >
-            <div className={styles.capabilityVisual} data-visual={capabilities[activeCap].num} aria-hidden="true">
-              <span className={styles.visualCore}>{capabilities[activeCap].num}</span>
-              <span className={styles.visualLabel}>{capabilities[activeCap].visual}</span>
-              <i /><i /><i /><i />
+            <div className={styles.capabilityVisual} data-visual={capabilities[activeCap].num}>
+              <AboutCapabilityVisual
+                num={capabilities[activeCap].num}
+                label={capabilities[activeCap].visual}
+              />
             </div>
             <div>
               <span

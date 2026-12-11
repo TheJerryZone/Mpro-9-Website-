@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useT } from "../../lib/i18n";
 import Scene from "../Scene";
 import TransparentReveal from "../sections/TransparentReveal";
-import HelixRibbonShowcase from "../sections/HelixRibbonShowcase";
 import ValuePillars from "../sections/ValuePillars";
 import SolutionsExplorer from "../sections/SolutionsExplorer";
 import TechnologyShowcase from "../sections/TechnologyShowcase";
@@ -19,10 +18,9 @@ export default function Home() {
   const t = useT();
 
   return (
-    <>
+    <div data-home-page>
       <Scene />
       <TransparentReveal />
-      <HelixRibbonShowcase />
       <ValuePillars />
       <SolutionsExplorer />
       <TechnologyShowcase />
@@ -80,6 +78,6 @@ export default function Home() {
 
         </div>
       </section>
-    </>
+    </div>
   );
 }

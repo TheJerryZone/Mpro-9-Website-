@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useLang, useT } from "../../lib/i18n";
 import { projects, solutions } from "../../lib/content";
-import { serviceExtras, serviceVisuals } from "../../lib/service-experience";
+import { serviceExtras } from "../../lib/service-experience";
 import { serviceHref } from "../../lib/service-navigation";
-import { Arrow, Img } from "../ui";
+import { Arrow } from "../ui";
+import { IconArrow } from "../Icons";
 import { ServiceHowWeWork, ServicesMotionBoundary, SdgReferences } from "./ServiceExperience";
 import "./services.css";
 
@@ -41,8 +42,14 @@ export default function ServiceDetail({ index }: { index: number }) {
               <a className="svc-link" href="#what-we-deliver">{t("Explore deliverables", "استكشف المخرجات")} <Arrow /></a>
             </div>
           </div>
-          <div className="svc-detail-hero-visual" data-logo={index === 1 || index === 4} data-service-reveal="depth">
-            <Img src={serviceVisuals[index]} alt={service.title[lang]} fallback={<div className="grid h-full place-items-center p-10 text-center"><span className="svc-title">{service.num}<br />{service.title[lang]}</span></div>} />
+          <div className="svc-detail-hero-visual" data-service-reveal="depth">
+            <div className="svc-image-placeholder svc-image-placeholder-dark">
+              <span className="svc-placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5-6 6-2-2-5 5" /></svg>
+              </span>
+              <strong>{t("Image to be added", "سيتم إضافة الصورة")}</strong>
+              <small>{service.num} · {service.title[lang]}</small>
+            </div>
           </div>
         </div>
       </div>
@@ -89,6 +96,30 @@ export default function ServiceDetail({ index }: { index: number }) {
         </div>
       </div>
     </section>
-    <section className="svc-section svc-cobalt"><div className="svc-inner" data-service-reveal><p className="svc-kicker">{t("Start a conversation", "ابدأ الحوار")}</p><h2 className="svc-title">{t("Let’s create measurable environmental and economic value together.", "لنصنع معاً قيمة بيئية واقتصادية قابلة للقياس.")}</h2><p className="svc-copy">{t("Speak with our team about your waste, sustainability and Net Zero challenges.", "تحدث مع فريقنا حول تحديات النفايات والاستدامة والحياد الصفري.")}</p><div className="svc-links"><Link className="svc-link svc-link-orange" href={consultationHref}>{t("Schedule a Consultation", "حدد موعد استشارة")} <Arrow /></Link><Link className="svc-link" href="/services/sustainability-solutions">{t("Service portfolio", "مجموعة الخدمات")} <Arrow /></Link></div></div></section>
+    <section data-reveal-group className="relative overflow-hidden border-t border-black/10 bg-[linear-gradient(180deg,#f6faf5_0%,#eef6f1_55%,#e6f0ea_100%)] pb-12 pt-20 text-ink lg:pb-16 lg:pt-24">
+      <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 20% 78%, rgba(21, 150, 106, 0.09) 0%, transparent 45%), radial-gradient(circle at 80% 24%, rgba(242, 140, 56, 0.09) 0%, transparent 50%)" }} aria-hidden="true" />
+      <div className="svc-inner svc-cta-box relative text-center">
+        <span className="inline-flex items-center justify-center gap-2 rounded-full border border-forest/20 bg-white/60 px-3.5 py-1 text-xs font-bold tracking-[0.12em] text-forest" data-service-reveal>
+          <span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden="true" />
+          {t("PARTNER WITH MPRO9", "تعاون مع MPRO9")}
+        </span>
+        <h2 className="display mx-auto mt-4 text-ink" data-service-reveal="heading">
+          {t("Let’s create measurable environmental and economic value together.", "لنصنع معاً قيمة بيئية واقتصادية قابلة للقياس.")}
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70" data-service-reveal>
+          {t("Speak with our team about your waste, sustainability and Net Zero challenges.", "تحدث مع فريقنا حول تحديات النفايات والاستدامة والحياد الصفري.")}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3" data-service-reveal>
+          <Link href={consultationHref} className="btn btn-orange px-6 py-3 text-xs font-bold shadow-lg">
+            {t("Schedule a Consultation", "حدد موعد استشارة")}
+            <IconArrow className="h-4 w-4" />
+          </Link>
+          <Link href="/services/sustainability-solutions" className="btn border-ink/20 bg-white/60 px-5 py-3 text-xs font-semibold text-ink hover:bg-ink hover:text-paper">
+            {t("Service portfolio", "مجموعة الخدمات")}
+            <IconArrow className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    </section>
   </ServicesMotionBoundary>;
 }

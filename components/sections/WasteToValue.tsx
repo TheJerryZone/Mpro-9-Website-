@@ -200,7 +200,7 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
   if (embedded) return content;
 
   return (
-    <section ref={rootRef} id="waste-to-value" className="bg-ink text-paper wrap border-t border-white/10 py-8 lg:py-10">
+    <section data-home-animation="journey" ref={rootRef} id="waste-to-value" className="bg-ink text-paper wrap border-t border-white/10 py-8 lg:py-10">
       <div ref={contentRef} className="waste-journey-stage bg-ink py-2">{content}</div>
     </section>
   );
