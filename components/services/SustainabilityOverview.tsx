@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useT, useLang } from "../../lib/i18n";
 import { solutions } from "../../lib/content";
-import { serviceExtras, serviceVisuals } from "../../lib/service-experience";
+import { serviceExtras } from "../../lib/service-experience";
 import { serviceHref } from "../../lib/service-navigation";
-import { Arrow, Img } from "../ui";
+import { Arrow } from "../ui";
 import { IconArrow } from "../Icons";
-import { ServiceHowWeWork, ServicesMotionBoundary, SdgReferences } from "./ServiceExperience";
+import { ServicesMotionBoundary } from "./ServiceExperience";
 import "./services.css";
 
 export default function SustainabilityOverview() {
@@ -34,9 +34,17 @@ export default function SustainabilityOverview() {
     <section className="svc-section svc-light" id="solution-overview">
       <div className="svc-inner">
         <div className="svc-section-head"><div><p className="svc-kicker" data-service-reveal>{t("Our Sustainability Solutions", "حلول الاستدامة لدينا")}</p><h2 className="svc-title" data-service-reveal="heading">{t("Seven connected solution areas.", "سبعة مجالات مترابطة للحلول.")}</h2></div><p className="svc-copy" data-service-reveal>{t("Explore each specialist practice and the teams it serves.", "استكشف كل تخصص والجهات التي يخدمها.")}</p></div>
-        <div className="svc-card-grid">{solutions.map((service, index) => <article className="svc-card svc-overview-card" key={service.id} id={service.id} data-service-reveal data-service-order={index % 3}>
-          <div className="svc-overview-image"><Img src={serviceVisuals[index]} alt={service.title[lang]} fallback={<div className="grid h-full place-items-center p-6 text-center"><span>{service.title[lang]}</span></div>} /></div>
-          <span className="svc-practice-num" style={{ color: "#2457d6" }}>{service.num}</span>
+        <div className="svc-card-grid">{solutions.map((service, index) => <article className="svc-card svc-overview-card svc-card-dark" key={service.id} id={service.id} data-service-reveal data-service-order={index % 3}>
+          <div className="svc-overview-image">
+            <div className="svc-image-placeholder svc-image-placeholder-dark">
+              <span className="svc-placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5-6 6-2-2-5 5" /></svg>
+              </span>
+              <strong>{t("Image to be added", "سيتم إضافة الصورة")}</strong>
+              <small>{service.num} · {service.title[lang]}</small>
+            </div>
+          </div>
+          <span className="svc-practice-num" style={{ color: "#70b9ff" }}>{service.num}</span>
           <h3>{service.title[lang]}</h3>
           <p>{cardDescriptions[index]}</p>
           <Link className="svc-text-link" href={serviceHref(index)}>{t("View details", "عرض التفاصيل")} <Arrow /></Link>
@@ -47,12 +55,11 @@ export default function SustainabilityOverview() {
       <div className="svc-section-head"><div><p className="svc-kicker" data-service-reveal>{t("Quick guide", "دليل سريع")}</p><h2 className="svc-title" data-service-reveal="heading">{t("Which solution fits you?", "أي الحلول يناسبك؟")}</h2></div><p className="svc-copy" data-service-reveal>{t("Compare the intended audiences and related Sustainable Development Goals.", "قارن بين الجهات المستفيدة وأهداف التنمية المستدامة ذات الصلة.")}</p></div>
       <div className="svc-quick-table-wrap" data-service-reveal><table className="svc-quick-table"><thead><tr><th scope="col">{t("Solution", "الحل")}</th><th scope="col">{t("Who it is for", "الجهات المستفيدة")}</th><th scope="col">{t("Related SDGs", "أهداف التنمية المستدامة ذات الصلة")}</th></tr></thead><tbody>{solutions.map((service, index) => <tr key={service.id}><th scope="row"><Link href={serviceHref(index)}>{service.title[lang]}</Link></th><td>{serviceExtras[index].audience[lang]}</td><td>{serviceExtras[index].sdgs.join(", ")}</td></tr>)}</tbody></table></div>
     </div></section>
-    <ServiceHowWeWork />
     <section data-reveal-group className="relative overflow-hidden border-t border-black/10 bg-[linear-gradient(180deg,#f6faf5_0%,#eef6f1_55%,#e6f0ea_100%)] pb-12 pt-20 text-ink lg:pb-16 lg:pt-24">
       <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(circle at 20% 78%, rgba(21, 150, 106, 0.09) 0%, transparent 45%), radial-gradient(circle at 80% 24%, rgba(242, 140, 56, 0.09) 0%, transparent 50%)" }} aria-hidden="true" />
-      <div className="svc-inner relative text-center">
+      <div className="svc-inner svc-cta-box relative text-center">
         <span className="inline-flex items-center justify-center gap-2 rounded-full border border-forest/20 bg-white/60 px-3.5 py-1 text-xs font-bold tracking-[0.12em] text-forest" data-service-reveal><span className="h-1.5 w-1.5 rounded-full bg-orange" aria-hidden="true" />{t("PARTNER WITH MPRO9", "تعاون مع MPRO9")}</span>
-        <h2 className="display mx-auto mt-4 max-w-3xl text-[clamp(1.55rem,2.7vw,2.35rem)] leading-[1.12] text-ink" data-service-reveal="heading">{t("Let’s create measurable environmental and economic value together", "لنصنع معاً قيمة بيئية واقتصادية قابلة للقياس")}</h2>
+        <h2 className="display mx-auto mt-4 text-ink" data-service-reveal="heading">{t("Let’s create measurable environmental and economic value together", "لنصنع معاً قيمة بيئية واقتصادية قابلة للقياس")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70" data-service-reveal>{t("Speak with our team about your waste, sustainability and Net Zero challenges.", "تحدث مع فريقنا حول تحديات النفايات والاستدامة والحياد الصفري.")}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3" data-service-reveal><Link href="/contact?subject=consultation" className="btn btn-orange px-6 py-3 text-xs font-bold shadow-lg">{t("Schedule a Consultation", "حدد موعد استشارة")}<IconArrow className="h-4 w-4" /></Link><Link href="/#impact-simulator" className="btn border-ink/20 bg-white/60 px-5 py-3 text-xs font-semibold text-ink hover:bg-ink hover:text-paper">{t("Try our interactive tools", "جرّب أدواتنا التفاعلية")}<IconArrow className="h-4 w-4" /></Link></div>
       </div>

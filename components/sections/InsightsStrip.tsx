@@ -38,7 +38,7 @@ export default function InsightsStrip() {
   const [lead, ...rest] = insights;
 
   return (
-    <section id="insights" className="on-light bg-[#e8f2ef] text-ink wrap border-t border-black/12 py-16 lg:py-24">
+    <section data-home-animation="insights" id="insights" className="on-light bg-[#e8f2ef] text-ink wrap border-t border-black/12 py-16 lg:py-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-teal">

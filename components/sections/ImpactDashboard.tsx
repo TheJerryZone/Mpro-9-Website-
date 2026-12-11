@@ -90,7 +90,7 @@ export default function ImpactDashboard() {
       : "";
 
   return (
-    <section id="impact-simulator" className="on-light bg-sage text-ink wrap border-t border-black/12 py-8 lg:py-12">
+    <section data-home-animation="impact" id="impact-simulator" className="on-light bg-sage text-ink wrap border-t border-black/12 py-8 lg:py-12">
       <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-end">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-teal">

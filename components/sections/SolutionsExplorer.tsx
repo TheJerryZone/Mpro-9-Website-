@@ -86,6 +86,7 @@ export default function SolutionsExplorer() {
   return (
     <section
       id="home-solutions"
+      data-home-animation="solutions"
       ref={sectionRef}
       onFocusCapture={e => { if ((e.target as HTMLElement).closest('[role=tablist]')) setIsPaused(true); }}
       onBlurCapture={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsPaused(false); }}
