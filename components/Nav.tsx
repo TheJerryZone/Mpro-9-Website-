@@ -57,7 +57,10 @@ export default function Nav() {
   useEffect(() => {
     const onScroll = () => {
       const firstSection = document.querySelector("main section");
-      if (firstSection) {
+      if (path === "/about" && firstSection?.nextElementSibling) {
+        // The About hero stays pinned behind the journey.
+        setSolid(firstSection.nextElementSibling.getBoundingClientRect().top <= 80);
+      } else if (firstSection) {
         setSolid(firstSection.getBoundingClientRect().bottom <= 80);
       } else {
         setSolid(window.scrollY > 36);
@@ -148,7 +151,7 @@ export default function Nav() {
   const headerSolid = solid || archiveUi;
   const headerTone = headerSolid
     ? "border-black/10 bg-white/96 text-ink backdrop-blur-xl shadow-[0_12px_36px_-14px_rgba(16,29,53,0.18)]"
-    : "border-transparent bg-transparent text-paper";
+    : "border-transparent bg-gradient-to-b from-ink/75 to-transparent text-paper";
 
   const closeMenu = () => {
     setOpen(false);
@@ -157,12 +160,12 @@ export default function Nav() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-[80] border-b transition-all duration-500 ${headerTone}`}>
-      <div className="wrap flex h-[5rem] items-center justify-between gap-4">
+      <div className="wrap flex h-[5rem] items-center justify-between gap-1 sm:gap-4">
         <Link href="/" aria-label="MPRO 9 Home" className="shrink-0 flex items-center gap-2.5">
-          <Logo light={headerSolid} className="h-12 w-auto object-contain sm:h-14" />
+          <Logo light={headerSolid} className="h-10 min-[380px]:h-12 sm:h-14 w-auto" />
         </Link>
 
-        <div className="flex items-center gap-6">
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-6 max-[379px]:[&_button]:px-1.5">
           <nav
             className="hidden items-center gap-7 text-[13px] font-semibold lg:flex"
             aria-label="Main"

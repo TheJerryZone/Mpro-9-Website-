@@ -160,7 +160,7 @@ function mountRide(hud: RideHud): () => void {
   const BG = 0x08090d, GOLD = 0xf6c453, BLUE = 0x3f6bff, ICE = 0xcfe0ff;
 
   const renderer = new THREE.WebGLRenderer({ canvas: hud.canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 1024 ? 1.5 : 2));
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BG);
   scene.fog = new THREE.FogExp2(BG, 0.00105);
@@ -406,18 +406,28 @@ function mountRide(hud: RideHud): () => void {
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.8, 0.65, 0));
   composer.addPass(new OutputPass());
 
+  const compact = window.matchMedia('(max-width: 1024px), (hover: none)');
+  let waypoints: number[] = [];
   const resize = () => {
     const w = hud.stage.clientWidth || 1, h = hud.stage.clientHeight || 1;
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 72 : w / h < 1.3 ? 60 : 50;
-    if (w / h > 1.3) camera.setViewOffset(w, h, -w * 0.11, -h * 0.03, w, h);
+    if (compact.matches) {
+      camera.clearViewOffset();
+      camera.fov = Math.max(58, 74 / camera.aspect);
+      // Match each camera stop to the text below the sticky scene, including translated copy.
+      waypoints = Array.from(hud.section.querySelectorAll<HTMLElement>('li'), item =>
+        item.offsetTop - h + item.offsetHeight / 2 - (window.innerHeight - h - 80) / 2
+      );
+    } else if (w / h > 1.3) camera.setViewOffset(w, h, -w * 0.11, -h * 0.03, w, h);
     else camera.setViewOffset(w, h, 0, h * 0.12, w, h);
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(hud.stage);
+  ro.observe(hud.section);
   resize();
 
   
@@ -431,8 +441,21 @@ function mountRide(hud: RideHud): () => void {
     last = now;
     const rect = hud.section.getBoundingClientRect();
     const max = rect.height - window.innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, -rect.top / max)) : 0;
-    const entry = Math.min(1, Math.max(0, p / 0.12));
+    let p = max > 0 ? Math.min(1, Math.max(0, -rect.top / max)) : 0;
+    if (compact.matches && waypoints.length) {
+      const scroll = Math.max(0, 80 - rect.top);
+      const next = waypoints.findIndex(y => y > scroll);
+      if (next < 0) {
+        p = GEO[waypoints.length - 1].x / LEN;
+      } else {
+        const start = next ? waypoints[next - 1] : 0;
+        const from = next ? GEO[next - 1].x : 0;
+        const fraction = (scroll - start) / (waypoints[next] - start);
+        const eased = fraction * fraction * (3 - 2 * fraction);
+        p = (from + (GEO[next].x - from) * eased) / LEN;
+      }
+    }
+    const entry = compact.matches ? 1 : Math.min(1, Math.max(0, (window.innerHeight - rect.top) / window.innerHeight));
     const entryEase = entry * entry * (3 - 2 * entry);
     hud.stage.style.transform = `scale(${0.84 + entryEase * 0.16})`;
     hud.stage.style.opacity = String(0.16 + entryEase * 0.84);
@@ -516,7 +539,7 @@ export default function DubaiRide({
   content = DEFAULT_CONTENT,
   labels,
   lengthVh = 700,
-  staticBelow = 768,
+  staticBelow = 0,
   exitColor = '#06181a',
   dir = 'ltr',
   className,
@@ -585,13 +608,13 @@ export default function DubaiRide({
     return () => dispose?.();
   }, [mode, names, L.endOfLine]);
 
-  if (mode === 'static') {
-    return (
-      <section className={[styles.static, className].filter(Boolean).join(' ')} dir={dir} aria-label={`${L.title} ${L.titleAccent}`}>
+  const guide = (
+      <div className={styles.guide}>
         <p className={`${styles.mono} ${styles.eyebrow}`}>{L.eyebrow}</p>
         <h2 className={styles.title}>
           {L.title} <em>{L.titleAccent}</em>
         </h2>
+        {mode === 'ride' && <p className={styles.guideIntro}>{L.intro}</p>}
         <ol className={styles.grid}>
           {stops.map((s, i) => (
             <li key={s.name} className={styles.gridCard}>
@@ -612,6 +635,13 @@ export default function DubaiRide({
             </li>
           ))}
         </ol>
+      </div>
+  );
+
+  if (mode === 'static') {
+    return (
+      <section className={[styles.static, className].filter(Boolean).join(' ')} dir={dir} aria-label={`${L.title} ${L.titleAccent}`}>
+        {guide}
       </section>
     );
   }
@@ -701,6 +731,7 @@ export default function DubaiRide({
 
         <div ref={exitRef} className={styles.exit} style={{ background: exitColor }} aria-hidden="true" />
       </div>
+      {guide}
     </section>
   );
 }

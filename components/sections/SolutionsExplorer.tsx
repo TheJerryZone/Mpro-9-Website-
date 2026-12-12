@@ -286,7 +286,7 @@ export default function SolutionsExplorer() {
                 className="flex w-full items-center justify-between gap-3 p-4.5 text-start transition-colors hover:bg-white/[0.03]"
               >
                 <span className="flex items-center gap-3">
-                  <span className="font-mono text-sm font-bold" style={{ color: s.accentColor }}>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-sm font-bold" dir="ltr" style={{ color: s.accentColor }}>
                     {s.num}
                   </span>
                   <span className="display text-lg text-paper">{s.title[lang]}</span>
