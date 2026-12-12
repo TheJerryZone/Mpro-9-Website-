@@ -10,18 +10,21 @@ export function useServiceMotion(rootRef: RefObject<HTMLElement | null>, depende
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
+        let heroOrder = 0;
         gsap.utils.toArray<HTMLElement>("[data-service-reveal]").filter((el) => el.closest(".svc") === rootRef.current).forEach((el) => {
           const mode = el.dataset.serviceReveal;
+          const hero = el.closest(".svc-hero, .svc-detail-hero");
           gsap.from(el, {
             y: mode === "left" || mode === "right" ? 0 : 24,
             x: mode === "left" ? -30 : mode === "right" ? 30 : 0,
             scale: mode === "depth" ? 0.97 : 1,
             opacity: 0,
             filter: mode === "heading" ? "blur(5px)" : "blur(0px)",
-            duration: 0.7,
-            delay: Math.min(Number(el.dataset.serviceOrder ?? 0) * 0.09, 0.54),
+            duration: hero ? 0.9 : 0.7,
+            delay: hero ? heroOrder++ * 0.1 : Math.min(Number(el.dataset.serviceOrder ?? 0) * 0.09, 0.54),
             ease: "power3.out",
-            immediateRender: false,
+            immediateRender: !!hero,
+            clearProps: "transform,opacity,filter",
             scrollTrigger: { trigger: el, start: "top 92%", once: true },
           });
         });

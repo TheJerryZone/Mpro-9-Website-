@@ -135,7 +135,7 @@ export default function About() {
             ease: "none",
             scrollTrigger: {
               trigger: heroRef.current,
-              start: "bottom 96%",
+              start: "top top",
               end: "bottom 22%",
               scrub: true,
             },
@@ -150,7 +150,7 @@ export default function About() {
             ease: "none",
             scrollTrigger: {
               trigger: heroRef.current,
-              start: "bottom 100%",
+              start: "top top",
               end: "bottom 24%",
               scrub: true,
             },
@@ -158,11 +158,10 @@ export default function About() {
         }
       }
       if (openingRef.current) {
-        gsap.fromTo(
-          openingRef.current,
-          { opacity: 0, scale: 0.72, filter: "blur(16px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.35, ease: "power3.out" }
-        );
+        gsap.from(openingRef.current.children, {
+          opacity: 0, y: 30, rotationX: -14, transformPerspective: 800,
+          duration: 0.95, stagger: 0.14, ease: "power3.out", clearProps: "transform,opacity",
+        });
       }
       if (missionBridgeRef.current && missionTrackRef.current) {
         gsap.fromTo(

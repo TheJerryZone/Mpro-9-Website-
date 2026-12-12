@@ -88,18 +88,19 @@ export default function HeroScene() {
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || !headlineRef.current) return;
+    if (reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches || !headlineRef.current) return;
     const targets = headlineRef.current.querySelectorAll("[data-hero-anim]");
     if (!targets.length) return;
     const anim = animate(targets, {
       opacity: [0, 1],
-      translateY: [22, 0],
-      duration: 850,
+      translateY: [32, 0],
+      rotateX: [-12, 0],
+      duration: 1000,
       delay: (_el, idx) => 120 + (idx ?? 0) * 110,
       ease: "outExpo",
     });
     return () => {
-      anim.pause();
+      anim.revert();
     };
   }, [reducedMotion]);
 
