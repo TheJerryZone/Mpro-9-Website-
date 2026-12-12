@@ -49,14 +49,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         gsap.from(el, { y: 24, opacity: 0, filter: "blur(6px)", duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach(group => {
         const targets = Array.from(group.children).filter(el => el instanceof HTMLElement);
+        const rows = group.dataset.revealGroup === "rows";
         gsap.from(targets, {
-          y: 32, opacity: 0, stagger: 0.1, duration: 0.8, ease: "power3.out",
+          x: rows ? (group.matches(":dir(rtl)") ? 28 : -28) : 0,
+          y: rows ? 0 : 32, opacity: 0, stagger: rows ? 0.16 : 0.1, duration: 0.8, ease: "power3.out",
           immediateRender: false, clearProps: "transform,opacity",
           scrollTrigger: { trigger: group, start: "top 90%", once: true },
         });
       });
       gsap.utils.toArray<HTMLElement>("[data-choreo]").filter(el => !el.closest("[data-reveal-group]")).forEach((el) => {
         const mode = el.dataset.choreo;
+        if (mode === "unfold") gsap.set(el, { clipPath: "inset(0 0 0% 0)" });
         const fromVars: gsap.TweenVars =
           mode === "left"
             ? { x: -56, opacity: 0, filter: "blur(6px)" }
@@ -64,6 +67,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             ? { x: 56, opacity: 0, filter: "blur(6px)" }
             : mode === "depth"
             ? { scale: 0.9, opacity: 0, filter: "blur(10px)" }
+            : mode === "unfold"
+            ? { clipPath: "inset(0 0 100% 0)", opacity: 0.4 }
             : mode === "rotate"
             ? { y: 34, rotation: -3, scale: 0.96, opacity: 0, filter: "blur(6px)" }
             : { y: 36, opacity: 0, filter: "blur(8px)" };
@@ -71,6 +76,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           ...fromVars,
           duration: 0.85,
           ease: "power3.out",
+          clearProps: mode === "unfold" ? "clipPath,opacity" : "transform,opacity,filter",
           immediateRender: false,
           scrollTrigger: { trigger: el, start: "top 86%", once: true },
         });
@@ -80,12 +86,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (home) {
           const sections = Array.from(home.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
           sections.forEach((section, index) => {
-            if (index === 1 || section.hasAttribute("data-reveal-group")) return;
+            if (index <= 1 || section.hasAttribute("data-reveal-group") || section.querySelector("[data-reveal-group]")) return;
             const variant = section.dataset.homeAnimation;
             const targets = Array.from(section.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
             if (!targets.length) return;
             const fromVars: gsap.TweenVars =
-              variant === "pillars"
+              window.innerWidth < 768 && (variant === "impact" || variant === "solutions" || variant === "journey")
+                ? { y: 28, scale: 0.98 }
+                : variant === "pillars"
                 ? { y: 34, rotationX: -3, transformPerspective: 900, transformOrigin: "50% 0" }
                 : variant === "solutions"
                 ? { x: -48, rotation: -1.2 }
