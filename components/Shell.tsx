@@ -49,7 +49,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         gsap.from(el, { y: 24, opacity: 0, filter: "blur(6px)", duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach(group => {
         const targets = Array.from(group.children).filter(el => el instanceof HTMLElement);
-        gsap.from(targets, { y: 42, opacity: 0, stagger: 0.12, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: group, start: "top 85%", once: true } });
+        gsap.from(targets, {
+          y: 32, opacity: 0, stagger: 0.1, duration: 0.8, ease: "power3.out",
+          immediateRender: false, clearProps: "transform,opacity",
+          scrollTrigger: { trigger: group, start: "top 90%", once: true },
+        });
       });
       gsap.utils.toArray<HTMLElement>("[data-choreo]").filter(el => !el.closest("[data-reveal-group]")).forEach((el) => {
         const mode = el.dataset.choreo;
@@ -76,7 +80,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (home) {
           const sections = Array.from(home.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
           sections.forEach((section, index) => {
-            if (index === 1) return;
+            if (index === 1 || section.hasAttribute("data-reveal-group")) return;
             const variant = section.dataset.homeAnimation;
             const targets = Array.from(section.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
             if (!targets.length) return;
@@ -111,7 +115,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         ];
         const mainSections = gsap.utils.toArray<HTMLElement>("main section");
         mainSections.forEach((section, index) => {
-          if (index === 0) return;
           if (
             section.classList.contains("svc-integrated-chain") ||
             section.classList.contains("project-archive-embed") ||

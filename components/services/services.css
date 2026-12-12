@@ -243,6 +243,11 @@
 .svc-tech-list{margin-block:0 22px}
 .svc-feature-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px}
 .svc-feature{min-width:0;min-height:112px;padding:17px;border:1px solid #ffffff24;background:#ffffff08;color:#f1f5fa}
+.svc-sage .svc-feature,.svc-light .svc-feature{background:var(--svc-ink);color:var(--svc-ice);border-radius:16px}
+.svc-dark .svc-feature-icon{color:var(--brand-forest);border-color:currentColor}
+.svc-development-partners{margin-top:2rem;padding-top:1.5rem;border-top:1px solid #ffffff40}
+.svc-development-partners h3{font-weight:700;font-size:1.2rem}
+.svc-development-partners p{margin:.75rem 0 1.25rem;line-height:1.7}
 .svc-dark .svc-feature{border-color:#d8d3c8;border-radius:16px;background:#f7f5ef;color:#101d35;box-shadow:0 14px 30px -24px #000}
 .svc-dark .svc-feature h3{color:#101d35}
 .svc-dark .svc-data-flow li{border-color:#d8d3c8;border-radius:16px;background:#f7f5ef;color:#101d35;box-shadow:0 14px 30px -24px #000}

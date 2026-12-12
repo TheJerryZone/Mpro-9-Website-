@@ -49,7 +49,7 @@
 @keyframes heroRouteLine { from { opacity: .35; transform: scaleX(.3); } to { opacity: 1; transform: scaleX(1); } }
 @keyframes aboutHeroHandoff { from { opacity: .72; transform: translateY(0); } to { opacity: 1; transform: translateY(7px); } }
 @keyframes aboutHeroRoute { to { transform: rotate(360deg); } }
-@media (max-width: 1023px), (max-height: 719px) { .hero { height: 100svh; min-height: 100svh; padding-top: 8rem; padding-bottom: 5rem; } .heroTransition { font-size: 9px; gap: .65rem; } }
+@media (max-width: 1023px), (max-height: 719px) { .hero { position: relative; height: auto; min-height: 76svh; padding-top: 8rem; padding-bottom: 5rem; } .heroTransition { font-size: 9px; gap: .65rem; } }
 @media (prefers-reduced-motion: reduce) { .heroTransition { opacity: 1 !important; transform: none !important; filter: none !important; } }
 
 
@@ -295,6 +295,7 @@
 }
 .missionSlide {
   position: absolute;
+  pointer-events: none;
   inset: 0;
   z-index: 2;
   display: flex;
@@ -303,14 +304,14 @@
   padding: clamp(4.75rem, 10svh, 6rem) clamp(1.25rem, 5vw, 4rem) clamp(1.5rem, 4svh, 2.75rem);
 }
 .missionSlide > * {
+  pointer-events: auto;
   width: 100%;
   max-width: 68rem;
 }
 .missionSlide .missionPanel,
 .missionSlide .visionPanel {
-  max-height: calc(100svh - 6.5rem);
+  max-height: calc(100svh - 10rem);
   overflow: auto;
-  overscroll-behavior: contain;
 }
 .missionPanel {
   padding: clamp(1.5rem, 3.2vw, 3rem);
@@ -352,7 +353,6 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 100svh;
   padding-block: clamp(1.5rem, 4vw, 2.5rem);
 }
 .missionSlideStatic > * {
@@ -392,7 +392,7 @@
   background: linear-gradient(90deg, rgba(255, 215, 106, 0) 0%, #ffd76a 28%, #fff3c4 62%, rgba(255, 215, 106, 0.2) 88%, rgba(255, 215, 106, 0) 100%);
 }
 .missionStage > .missionBridge {
-  top: clamp(4.5rem, 9svh, 6rem);
+  top: max(6rem, 10svh);
 }
 .missionSlide {
   padding-top: clamp(7rem, 14svh, 8.5rem);
@@ -489,10 +489,8 @@
 
 @media (max-width: 640px) {
   .hero {
-    min-height: 100svh;
-    height: 100svh;
     padding-top: 6.75rem;
-    padding-bottom: 4.5rem;
+    padding-bottom: 6rem;
   }
 
   .hero .heroTitle {
@@ -540,7 +538,7 @@
   }
 
   .missionSlide {
-    padding: 4.5rem 1rem 1rem;
+    padding: 9rem 1rem 1rem;
   }
 
   .missionPanel,

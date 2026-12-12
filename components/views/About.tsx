@@ -6,7 +6,6 @@ import { useLang, useT } from "../../lib/i18n";
 import { contact, leaders } from "../../lib/content";
 import { FieldDef, Fields, Honeypot, useSend, useValidate, Values } from "../form";
 import DubaiRide from "../dubai-ride/DubaiRide";
-import FourPillarsSequence from "../sections/FourPillarsSequence";
 import AboutCapabilityVisual from "../sections/AboutCapabilityVisual";
 import { Cta, H, Section } from "../ui";
 import { useAboutMotion } from "../sections/useAboutMotion";
@@ -105,6 +104,21 @@ export default function About() {
     },
   ];
 
+  const initialAnchor = useRef(true);
+  useEffect(() => {
+    // The WebGL ride replaces a shorter static guide after hydration.
+    if (!initialAnchor.current || reducedMotion) return;
+    const hash = window.location.hash;
+    const frame = requestAnimationFrame(() => {
+      initialAnchor.current = false;
+      ScrollTrigger.refresh();
+      if (hash && window.location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -164,7 +178,7 @@ export default function About() {
         );
       }
 
-      if (immersive && missionTrackRef.current && missionRef.current && visionPanelRef.current) {
+      if (missionTrackRef.current && missionRef.current && visionPanelRef.current) {
         gsap.set(visionPanelRef.current, { autoAlpha: 0, y: 48, scale: 0.98 });
         gsap
           .timeline({
@@ -175,8 +189,9 @@ export default function About() {
               scrub: 0.6,
             },
           })
-          .to(missionRef.current, { autoAlpha: 0, y: -40, scale: 0.97, duration: 0.25, ease: "none" }, 0.05)
-          .to(visionPanelRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "none" }, 0.3);
+          .to(missionRef.current, { autoAlpha: 0, y: -40, scale: 0.97, duration: 0.3, ease: "none" }, 0.2)
+          .to(visionPanelRef.current, { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: "none" }, 0.45)
+          .to({}, { duration: 0.2 });
       }
       capCardRefs.current.forEach((el, idx) => {
         if (!el) return;
@@ -379,24 +394,20 @@ export default function About() {
         dir={lang === "ar" ? "rtl" : "ltr"}
       />
 
-      {}
-      <FourPillarsSequence />
-
-      {}
       <section
         id="mission-vision"
         ref={missionTrackRef}
         aria-label={t("Our mission and vision", "رسالتنا ورؤيتنا")}
-        className={`${styles.missionSequence} ${immersive ? styles.missionSequenceActive : styles.missionSequenceStatic}`}
+        className={`${styles.missionSequence} ${reducedMotion ? styles.missionSequenceStatic : ""}`}
       >
-        <div className={`${styles.missionVision} ${immersive ? styles.missionStage : styles.missionStageStatic}`}>
+        <div className={`${styles.missionVision} ${reducedMotion ? styles.missionStageStatic : styles.missionStage}`}>
           <div ref={missionBridgeRef} className={styles.missionBridge} aria-hidden="true">
             <span className={styles.missionBridgeLine} />
-            <span className={styles.missionBridgeLabel}>{t("MPRO9 · OUR MISSION", "إم برو 9 · رسالتنا")}</span>
+            <span className={styles.missionBridgeLabel}>{t("MPRO9 · MISSION & VISION", "إم برو 9 · رسالتنا ورؤيتنا")}</span>
             <span className={styles.missionBridgeLine} />
           </div>
 
-          <div className={immersive ? styles.missionSlide : styles.missionSlideStatic}>
+          <div className={reducedMotion ? styles.missionSlideStatic : styles.missionSlide}>
             <div ref={missionRef} className={`${styles.missionPanel} relative overflow-hidden rounded-3xl border`}>
               <svg
                 viewBox="0 0 600 240"
@@ -428,7 +439,7 @@ export default function About() {
             </div>
           </div>
 
-          <div className={immersive ? styles.missionSlide : styles.missionSlideStatic}>
+          <div className={reducedMotion ? styles.missionSlideStatic : styles.missionSlide}>
             <div ref={visionPanelRef} className={`${styles.visionPanel} rounded-3xl border`}>
               <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
                 <div>
