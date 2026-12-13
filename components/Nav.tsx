@@ -205,7 +205,7 @@ export default function Nav() {
                     aria-haspopup={hasDropdown ? "true" : undefined}
                     aria-expanded={hasServices ? desktopDropdown === "services" : hasAbout ? desktopDropdown === "about" : undefined}
                     aria-controls={hasServices ? "desktop-services-menu" : hasAbout ? "desktop-about-menu" : undefined}
-                    className={`navlink relative whitespace-nowrap tracking-[0.06em] no-underline transition-colors ${lang === "en" ? "uppercase" : ""} ${showOrangeLine ? "font-bold text-orange" : headerSolid ? "text-ink/75 hover:text-orange" : "text-titanium hover:text-orange"}`}
+                    className={`navlink relative whitespace-nowrap tracking-[0.06em] no-underline after:hidden transition-colors ${lang === "en" ? "uppercase" : ""} ${showOrangeLine ? "font-bold text-orange" : headerSolid ? "text-ink/75 hover:text-orange" : "text-titanium hover:text-orange"}`}
                   >
                     {label[lang]}
                     {showOrangeLine && <motion.span layoutId="active-nav" transition={{ type: "spring", stiffness: 380, damping: 32 }} className="bg-orange absolute inset-x-0 -bottom-2 h-0.5 rounded-full" />}
