@@ -91,15 +91,23 @@ export default function HeroScene() {
     if (reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches || !headlineRef.current) return;
     const targets = headlineRef.current.querySelectorAll("[data-hero-anim]");
     if (!targets.length) return;
-    const anim = animate(targets, {
-      opacity: [0, 1],
-      translateY: [32, 0],
-      rotateX: [-12, 0],
-      duration: 1000,
-      delay: (_el, idx) => 120 + (idx ?? 0) * 110,
-      ease: "outExpo",
-    });
+    const play = () =>
+      animate(targets, {
+        opacity: [0, 1],
+        translateY: [32, 0],
+        rotateX: [-12, 0],
+        duration: 1000,
+        delay: (_el, idx) => 120 + (idx ?? 0) * 110,
+        ease: "outExpo",
+      });
+    let anim = play();
+    const replay = () => {
+      anim.revert();
+      anim = play();
+    };
+    window.addEventListener("mpro9-entrance-done", replay);
     return () => {
+      window.removeEventListener("mpro9-entrance-done", replay);
       anim.revert();
     };
   }, [reducedMotion]);
@@ -676,7 +684,7 @@ export default function HeroScene() {
 
     const tick = () => {
       rafId = requestAnimationFrame(tick);
-      if (!isHeroVisible) return;
+      if (!isHeroVisible || document.documentElement.classList.contains("mpro9-gate-hold")) return;
 
       const elapsed = clock.getElapsedTime();
       const sp = camRig.scrollP;
