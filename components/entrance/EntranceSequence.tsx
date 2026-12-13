@@ -12,7 +12,9 @@ export default function EntranceSequence() {
   const [skipping, setSkipping] = useState(false);
 
   useEffect(() => {
-    if (!document.documentElement.classList.contains("mpro9-gate")) return;
+    const root = document.documentElement;
+    if (!root.classList.contains("mpro9-gate") && !(window as Window & { __mpro9Gate?: number }).__mpro9Gate) return;
+    root.classList.add("mpro9-gate", "mpro9-gate-hold");
     try {
       sessionStorage.setItem("mpro9-intro-seen", "1");
     } catch {}
