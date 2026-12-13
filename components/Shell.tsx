@@ -127,7 +127,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         mainSections.forEach((section, index) => {
           if (
             section.classList.contains("svc-integrated-chain") ||
-            section.classList.contains("project-archive-embed") ||
             section.hasAttribute("data-reveal-group") ||
             section.querySelector("[data-service-reveal], [data-reveal-group], [data-choreo], .reveal")
           ) {
