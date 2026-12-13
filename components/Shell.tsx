@@ -9,6 +9,7 @@ import { Lang, LangContext } from "../lib/i18n";
 import Nav from "./Nav";
 import Footer from "./Footer";
 import EntranceSequence from "./entrance/EntranceSequence";
+import Chatbot from "./Chatbot";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [lang, set] = useState<Lang>("en");
@@ -175,6 +176,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Nav />
         <main>{children}</main>
         <Footer />
+        <Chatbot />
         {path === "/" && <EntranceSequence />}
       </MotionConfig>
     </LangContext.Provider>
