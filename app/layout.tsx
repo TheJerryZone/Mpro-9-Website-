@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "./globals.css";
 import Shell from "../components/Shell";
+import { ENTRANCE_GATE_SCRIPT } from "../components/entrance/gateScript";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
@@ -27,6 +28,9 @@ export const viewport: Viewport = { themeColor: "#05070B" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ENTRANCE_GATE_SCRIPT }} />
+      </head>
       <body>
         <Shell>{children}</Shell>
       </body>

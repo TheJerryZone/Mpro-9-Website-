@@ -1,0 +1,1 @@
+export const ENTRANCE_GATE_SCRIPT = `try{var n=performance.getEntriesByType("navigation")[0],s=sessionStorage.getItem("mpro9-intro-seen")!=="1"||(n&&n.type==="reload");if(location.pathname==="/"&&s&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("mpro9-gate","mpro9-gate-hold")}catch(e){}`;

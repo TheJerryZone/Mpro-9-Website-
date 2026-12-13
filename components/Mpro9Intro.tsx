@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-const PAPER_STROKES = [
+export const PAPER_STROKES = [
   "M -80 860 C 240 760, 420 580, 740 480 S 1220 260, 1560 80",
   "M -60 790 C 280 710, 480 510, 810 410 S 1260 190, 1580 30",
   "M -100 940 C 190 830, 390 670, 690 560 S 1180 340, 1540 160",
@@ -38,9 +38,9 @@ function animateEl(
   ]);
 }
 
-export default function Mpro9Intro() {
-  const [visible, setVisible] = useState(false);
-  const effectStartedRef = useRef(false);
+export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
+  const callbacks = useRef({ onReveal, onDone });
+  callbacks.current = { onReveal, onDone };
   const rootRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -50,21 +50,8 @@ export default function Mpro9Intro() {
   const hairlineRef = useRef<HTMLDivElement>(null);
   const logoWrapRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
-  const shockwaveRef = useRef<HTMLDivElement>(null);
-  const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const navigation = performance.getEntriesByType("navigation")[0] as
-      | PerformanceNavigationTiming
-      | undefined;
-    const isRefresh = navigation?.type === "reload";
-    const hasPlayed = window.sessionStorage.getItem("mpro9-intro-seen") === "1";
-    if (hasPlayed && !isRefresh && !effectStartedRef.current) return;
-
-    effectStartedRef.current = true;
-    window.sessionStorage.setItem("mpro9-intro-seen", "1");
-    setVisible(true);
-
     let cancelled = false;
 
     const run = async () => {
@@ -77,8 +64,6 @@ export default function Mpro9Intro() {
       const hairline = hairlineRef.current;
       const logoWrap = logoWrapRef.current;
       const logo = logoRef.current;
-      const shockwave = shockwaveRef.current;
-      const flash = flashRef.current;
 
       if (
         !root ||
@@ -89,16 +74,15 @@ export default function Mpro9Intro() {
         !pill ||
         !hairline ||
         !logoWrap ||
-        !logo ||
-        !shockwave ||
-        !flash
+        !logo
       ) {
         return;
       }
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduce) {
-        setVisible(false);
+        callbacks.current.onReveal();
+        callbacks.current.onDone();
         return;
       }
 
@@ -282,99 +266,62 @@ export default function Mpro9Intro() {
       await wait(320);
       if (cancelled) return;
 
-      // Phase 2: Words glide apart & fade; circle charges up; logo hits the screen
-      animateEl(
-        leftWord,
-        [
-          { opacity: 1, transform: "translate3d(0,0,0)" },
-          {
-            opacity: 0,
-            transform: isMobile ? "translate3d(0,-24px,0)" : "translate3d(-36px,0,0)",
-          },
-        ],
-        { duration: 420, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-      animateEl(
-        rightWord,
-        [
-          { opacity: 1, transform: "translate3d(0,0,0)" },
-          {
-            opacity: 0,
-            transform: isMobile ? "translate3d(0,24px,0)" : "translate3d(36px,0,0)",
-          },
-        ],
-        { duration: 420, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
+      // Phase 2: Words glide apart while the logo pill morphs into the entrance window
+      const glide = (el: HTMLElement, dir: 1 | -1) =>
+        animateEl(
+          el,
+          [
+            { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0px)" },
+            {
+              opacity: 0,
+              transform: isMobile ? `translate3d(0,${dir * 28}px,0)` : `translate3d(${dir * 48}px,0,0)`,
+              filter: "blur(6px)",
+            },
+          ],
+          { duration: 520, easing: "cubic-bezier(.4, 0, .2, 1)" },
+        );
+      glide(leftWord, -1);
+      glide(rightWord, 1);
 
-      // Brief anticipation squeeze on the circle before impact
-      await animateEl(
-        pill,
-        [
-          { transform: "scale(1)" },
-          { transform: "scale(0.92)" },
-        ],
-        { duration: 220, easing: "cubic-bezier(.4, 0, .6, 1)" },
-      );
-      if (cancelled) return;
-
-      // Logo rockets forward to hit the screen!
-      const IMPACT_MS = 680;
-      animateEl(
-        pill,
-        [
-          { transform: "scale(0.92)", opacity: 1 },
-          { transform: "scale(1.65)", opacity: 0.95, offset: 0.55 },
-          { transform: "scale(5.5)", opacity: 0, offset: 1 },
-        ],
-        { duration: IMPACT_MS, easing: "cubic-bezier(.72, 0, .18, 1)" },
-      );
-
+      const target = document.querySelector<HTMLElement>("[data-entrance-pill]")?.getBoundingClientRect();
+      const from = pill.getBoundingClientRect();
+      const spacer = document.createElement("div");
+      spacer.style.cssText = `flex:none;width:${from.width}px;height:${from.height}px`;
+      pill.before(spacer);
+      Object.assign(pill.style, {
+        position: "fixed",
+        left: `${from.left}px`,
+        top: `${from.top}px`,
+        width: `${from.width}px`,
+        height: `${from.height}px`,
+        margin: "0",
+      });
+      pill.getAnimations().forEach((animation) => animation.cancel());
+      const MORPH_MS = 1150;
       animateEl(
         logoWrap,
         [
-          { transform: "scale(1) rotate(0deg)", filter: "drop-shadow(0 12px 24px rgba(14,165,233,0.28))" },
-          { transform: "scale(2.4) rotate(0deg)", filter: "drop-shadow(0 0 42px rgba(56,189,248,0.65))", offset: 0.55 },
-          { transform: "scale(14)", filter: "drop-shadow(0 0 80px rgba(56,189,248,0.9))", offset: 1 },
+          { opacity: 1, transform: "scale(1)" },
+          { opacity: 0, transform: "scale(0.86)", offset: 0.45 },
+          { opacity: 0, transform: "scale(0.86)" },
         ],
-        { duration: IMPACT_MS, easing: "cubic-bezier(.72, 0, .18, 1)" },
+        { duration: MORPH_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
       );
-
-      // Shockwave ring expands from the impact point
-      animateEl(
-        shockwave,
-        [
-          { opacity: 0, transform: "translate(-50%, -50%) scale(0.3)" },
-          { opacity: 0.9, transform: "translate(-50%, -50%) scale(1.2)", offset: 0.35 },
-          { opacity: 0, transform: "translate(-50%, -50%) scale(4.8)", offset: 1 },
-        ],
-        { duration: 760, delay: 180, easing: "cubic-bezier(.16, 1, .3, 1)" },
-      );
-
-      // Brief cyan-white impact flash as the logo hits the viewport
-      animateEl(
-        flash,
-        [
-          { opacity: 0 },
-          { opacity: 0.35, offset: 0.45 },
-          { opacity: 0, offset: 1 },
-        ],
-        { duration: 520, delay: 240, easing: "ease-out" },
-      );
-
-      // Intro bursts outward and dissolves to open the MPRO9 home page
-      await animateEl(
-        root,
-        [
-          { transform: "scale(1)", opacity: 1 },
-          { transform: "scale(1.02)", opacity: 1, offset: 0.35 },
-          { transform: "scale(1.12)", opacity: 0, offset: 1 },
-        ],
-        { duration: 760, delay: 160, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-
-      if (!cancelled) {
-        setVisible(false);
+      if (target) {
+        await animateEl(
+          pill,
+          [
+            { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
+            { left: `${target.left}px`, top: `${target.top}px`, width: `${target.width}px`, height: `${target.height}px` },
+          ],
+          { duration: MORPH_MS, easing: "cubic-bezier(.77, 0, .18, 1)" },
+        );
       }
+      if (cancelled) return;
+
+      callbacks.current.onReveal();
+      await animateEl(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: "ease-out" });
+      if (!cancelled) callbacks.current.onDone();
     };
 
     const startFrame = window.requestAnimationFrame(() => void run());
@@ -384,8 +331,6 @@ export default function Mpro9Intro() {
       rootRef.current?.getAnimations().forEach((animation) => animation.cancel());
     };
   }, []);
-
-  if (!visible) return null;
 
   return (
     <div
@@ -440,9 +385,6 @@ export default function Mpro9Intro() {
           </span>
         </div>
 
-        {/* Shockwave & impact flash for the home-page reveal */}
-        <div ref={shockwaveRef} className="mpro9-intro__shockwave" aria-hidden="true" />
-        <div ref={flashRef} className="mpro9-intro__flash" aria-hidden="true" />
       </main>
     </div>
   );

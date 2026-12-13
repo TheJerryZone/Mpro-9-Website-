@@ -8,6 +8,7 @@ import Lenis from "lenis";
 import { Lang, LangContext } from "../lib/i18n";
 import Nav from "./Nav";
 import Footer from "./Footer";
+import EntranceSequence from "./entrance/EntranceSequence";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [lang, set] = useState<Lang>("en");
@@ -25,6 +26,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     gsap.ticker.add(tick);
     const lock = () => lenis.stop();
     const unlock = () => lenis.start();
+    if (document.documentElement.classList.contains("mpro9-gate")) lenis.stop();
     const scrollTo = (event: Event) => {
       const detail = (event as CustomEvent<{ top?: number; duration?: number }>).detail;
       if (typeof detail?.top !== "number") return;
@@ -174,6 +176,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Nav />
         <main>{children}</main>
         <Footer />
+        {path === "/" && <EntranceSequence />}
       </MotionConfig>
     </LangContext.Provider>
   );
