@@ -41,8 +41,8 @@ function cloudSprite(r: () => number) {
     const x = 90 + r() * 460, y = 120 + (r() - 0.35) * 90, rad = 40 + r() * 80;
     const grad = g.createRadialGradient(x, y, 0, x, y, rad);
     const warm = 238 + Math.round(r() * 17);
-    grad.addColorStop(0, `rgba(255,${warm},${warm - 14},0.22)`);
-    grad.addColorStop(1, "rgba(255,240,225,0)");
+    grad.addColorStop(0, `rgba(${warm},${Math.min(255, warm + 6)},255,0.22)`);
+    grad.addColorStop(1, "rgba(240,248,250,0)");
     g.fillStyle = grad;
     g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
@@ -98,10 +98,10 @@ export function createEntranceWorld(canvas: HTMLCanvasElement, mobile: boolean):
 
   const drawSky = (R: PillRect, t: number, zoom: number, px: number, py: number) => {
     const sky = ctx.createLinearGradient(0, R.y, 0, R.y + R.h);
-    sky.addColorStop(0, "#8fbde3");
-    sky.addColorStop(0.3, "#c4dcee");
-    sky.addColorStop(0.52, "#f3e3cf");
-    sky.addColorStop(0.7, "#ffe2bf");
+    sky.addColorStop(0, "#6faedb");
+    sky.addColorStop(0.3, "#a9d2e8");
+    sky.addColorStop(0.5, "#d7ebee");
+    sky.addColorStop(0.7, "#e4f2ef");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, view.W, view.H);
 
@@ -110,25 +110,25 @@ export function createEntranceWorld(canvas: HTMLCanvasElement, mobile: boolean):
       const w = Math.max(R.w * 1.12, R.h * 1.16 * aspect) * (1 + (zoom - 1) * 1.35);
       const h = w / aspect;
       const cx = R.x + R.w / 2 + Math.sin(t * 0.03) * R.w * 0.02 + px * 10;
-      const top = R.y + R.h * 1.04 - h + py * 6 + (zoom - 1) * R.h * 0.25;
+      const top = R.y + R.h * 0.34 - h * 0.11 + py * 6 + (zoom - 1) * R.h * 0.25;
       ctx.drawImage(clouds, cx - w / 2, top, w, h);
       const fade = ctx.createLinearGradient(0, top, 0, top + h);
-      fade.addColorStop(0, "rgba(160,198,230,1)");
-      fade.addColorStop(0.3, "rgba(206,224,238,1)");
-      fade.addColorStop(0.4, "rgba(246,226,204,0.9)");
-      fade.addColorStop(0.56, "rgba(255,228,198,0)");
+      fade.addColorStop(0, "rgba(111,174,219,1)");
+      fade.addColorStop(0.1, "rgba(176,214,234,0.95)");
+      fade.addColorStop(0.17, "rgba(214,235,240,0.55)");
+      fade.addColorStop(0.26, "rgba(214,235,240,0)");
       ctx.fillStyle = fade;
       ctx.fillRect(0, top - 2, view.W, h * 0.6);
       if (top > R.y) {
-        ctx.fillStyle = "rgba(160,198,230,1)";
+        ctx.fillStyle = "rgba(111,174,219,1)";
         ctx.fillRect(0, 0, view.W, top);
       }
     }
 
     const sun = ctx.createRadialGradient(R.x + R.w * 0.2, R.y + R.h * 0.5, 0, R.x + R.w * 0.2, R.y + R.h * 0.5, Math.max(R.w, R.h) * 0.55);
-    sun.addColorStop(0, "rgba(255,236,200,0.75)");
-    sun.addColorStop(0.25, "rgba(255,224,180,0.28)");
-    sun.addColorStop(1, "rgba(255,220,180,0)");
+    sun.addColorStop(0, "rgba(255,255,248,0.6)");
+    sun.addColorStop(0.25, "rgba(240,250,246,0.22)");
+    sun.addColorStop(1, "rgba(235,248,244,0)");
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = sun;
     ctx.fillRect(0, 0, view.W, view.H);
@@ -144,7 +144,7 @@ export function createEntranceWorld(canvas: HTMLCanvasElement, mobile: boolean):
       const sh = sw * (sprite.height / sprite.width);
       const x = R.x + w.x * R.w - sw / 2 + px * (front ? 26 : 14);
       const y = R.y + R.h * w.y - sh / 2 + (zoom - 1) * R.h * (front ? 0.5 : 0.3);
-      ctx.globalAlpha = w.a * (front ? 0.9 : 0.6);
+      ctx.globalAlpha = w.a * (front ? 0.55 : 0.45);
       ctx.drawImage(sprite, x, y, sw, sh);
     }
     ctx.globalAlpha = 1;
@@ -239,14 +239,14 @@ export function createEntranceWorld(canvas: HTMLCanvasElement, mobile: boolean):
 
     const haze = ctx.createLinearGradient(0, R.y, 0, R.y + R.h);
     haze.addColorStop(0, "rgba(255,255,255,0)");
-    haze.addColorStop(0.8, "rgba(255,246,236,0)");
-    haze.addColorStop(1, "rgba(255,246,236,0.35)");
+    haze.addColorStop(0.8, "rgba(226,242,238,0)");
+    haze.addColorStop(1, "rgba(226,242,238,0.3)");
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, view.W, view.H);
 
     const white = smooth(0.42, 0.68, diveK) * (1 - smooth(0.7, 0.92, diveK));
     if (white > 0) {
-      ctx.fillStyle = `rgba(255,250,244,${white})`;
+      ctx.fillStyle = `rgba(246,252,250,${white})`;
       ctx.fillRect(0, 0, view.W, view.H);
     }
     const night = smooth(0.66, 0.92, diveK);
