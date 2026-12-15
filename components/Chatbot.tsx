@@ -16,7 +16,12 @@ type Topic =
   | "credits"
   | "contact"
   | "consult"
-  | "fallback";
+  | "fallback"
+  | "end";
+
+const MAX_QUESTIONS = 5;
+const MAX_CHARS = 120;
+const ENDED_KEY = "mpro9-chat-ended";
 
 type Msg = { id: number; role: "bot" | "user"; topic?: Topic; text?: string };
 
@@ -90,24 +95,38 @@ export default function Chatbot() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [ended, setEnded] = useState(false);
+
+  const asked = msgs.filter((m) => m.role === "user");
+  const remaining = Math.max(0, MAX_QUESTIONS - asked.length);
+  const locked = ended || typing || remaining === 0;
+
+  useEffect(() => {
+    if (sessionStorage.getItem(ENDED_KEY)) setEnded(true);
+  }, []);
+
   const nextId = () => ++idRef.current;
   const push = (msg: Omit<Msg, "id">) => setMsgs((m) => [...m, { ...msg, id: nextId() }]);
-  const pushAnswer = (topic: Topic) => {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+  const pushAnswer = (topic: Topic, last: boolean) => {
+    const finish = () => {
       push({ role: "bot", topic });
-      return;
-    }
+      if (last) {
+        push({ role: "bot", topic: "end" });
+        setEnded(true);
+        sessionStorage.setItem(ENDED_KEY, "1");
+      }
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
     setTyping(true);
     timerRef.current = setTimeout(() => {
       setTyping(false);
-      push({ role: "bot", topic });
+      finish();
     }, 450);
   };
 
   const openPanel = () => {
     setOpen(true);
-    setMsgs((m) => (m.length ? m : [{ id: nextId(), role: "bot", topic: "greeting" }]));
+    setMsgs((m) => (m.length ? m : [{ id: nextId(), role: "bot", topic: ended ? "end" : "greeting" }]));
     if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => inputRef.current?.focus(), 260);
   };
   const closePanel = () => {
@@ -132,16 +151,17 @@ export default function Chatbot() {
   }, [msgs, typing, open]);
 
   const choose = (topic: Topic) => {
+    if (locked) return;
     push({ role: "user", topic });
-    pushAnswer(topic);
+    pushAnswer(topic, remaining === 1);
   };
 
   const send = () => {
-    const q = input.trim();
-    if (!q) return;
+    const q = input.trim().slice(0, MAX_CHARS);
+    if (!q || locked) return;
     setInput("");
     push({ role: "user", text: q });
-    pushAnswer(matchTopic(q));
+    pushAnswer(matchTopic(q), remaining === 1);
   };
 
   const chips: { topic: Topic; label: string }[] = [
@@ -154,6 +174,8 @@ export default function Chatbot() {
     { topic: "consult", label: t("Book a consultation", "احجز استشارة") },
   ];
   const chipLabel = (topic: Topic) => chips.find((c) => c.topic === topic)?.label ?? "";
+  const askedTopics = new Set(msgs.filter((m, i) => m.role === "bot" && i > 0 && msgs[i - 1].role === "user").map((m) => m.topic));
+  const openChips = chips.filter((c) => !askedTopics.has(c.topic));
 
   const linkPill =
     "inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold transition-colors hover:border-orange hover:text-orange";
@@ -284,6 +306,22 @@ export default function Chatbot() {
             )}
           </div>
         );
+      case "end":
+        return (
+          <div>
+            <p className="font-semibold">{t("That's all the questions I can take in this chat.", "هذا كل ما يمكنني الإجابة عنه في هذه المحادثة.")}</p>
+            <p className="mt-1.5">{t("For anything else, our team will be happy to help you directly.", "لأي استفسار آخر، يسعد فريقنا بمساعدتك مباشرة.")}</p>
+            {links(
+              <>
+                <Link className="inline-flex items-center gap-1.5 rounded-full bg-orange px-3.5 py-1.5 text-xs font-bold text-ink transition-colors hover:brightness-110" href="/contact?subject=consultation">
+                  {t("Book a consultation", "احجز استشارة")}
+                </Link>
+                <a className={linkPill} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <Link className={linkPill} href="/contact">{t("Contact page", "صفحة التواصل")}</Link>
+              </>,
+            )}
+          </div>
+        );
       default: {
         const m = /^service-(\d+)$/.exec(topic);
         if (m) {
@@ -321,7 +359,11 @@ export default function Chatbot() {
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
               <div>
                 <p className="text-sm font-bold">MPRO 9</p>
-                <p className="text-[11px] text-paper/60">{t("Usually answers instantly", "يجيب فوراً عادةً")}</p>
+                <p className="text-[11px] text-paper/60">
+                  {ended || remaining === 0
+                    ? t("Chat ended", "انتهت المحادثة")
+                    : t(`${remaining} of ${MAX_QUESTIONS} questions left`, `تبقّى ${remaining} من ${MAX_QUESTIONS} أسئلة`)}
+                </p>
               </div>
               <button
                 type="button"
@@ -356,18 +398,21 @@ export default function Chatbot() {
                   </div>
                 </div>
               )}
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {chips.map((c) => (
-                  <button
-                    key={c.topic}
-                    type="button"
-                    onClick={() => choose(c.topic)}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-paper/80 transition-colors hover:border-orange hover:text-orange"
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
+              {!ended && remaining > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {openChips.map((c) => (
+                    <button
+                      key={c.topic}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => choose(c.topic)}
+                      className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-paper/80 transition-colors hover:border-orange hover:text-orange disabled:opacity-50"
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-2 border-t border-white/10 p-3">
@@ -375,16 +420,19 @@ export default function Chatbot() {
                 ref={inputRef}
                 type="text"
                 value={input}
+                maxLength={MAX_CHARS}
+                disabled={ended || remaining === 0}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") send(); }}
-                placeholder={t("Type your question…", "اكتب سؤالك…")}
-                className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-paper placeholder:text-paper/40 focus:border-orange focus:outline-none"
+                placeholder={ended || remaining === 0 ? t("This chat has ended", "انتهت هذه المحادثة") : t("Type your question…", "اكتب سؤالك…")}
+                className="min-w-0 flex-1 rounded-full border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm text-paper placeholder:text-paper/40 focus:border-orange focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               />
               <button
                 type="button"
                 onClick={send}
+                disabled={locked || !input.trim()}
                 aria-label={t("Send", "إرسال")}
-                className="grid h-10 w-10 flex-none place-items-center rounded-full bg-orange text-ink transition-transform hover:scale-105"
+                className="grid h-10 w-10 flex-none place-items-center rounded-full bg-orange text-ink transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100" aria-hidden="true">
                   <path d="M5 12h14m-5-5 5 5-5 5" />
