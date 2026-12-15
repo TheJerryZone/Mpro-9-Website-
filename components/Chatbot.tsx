@@ -65,11 +65,15 @@ function matchTopic(q: string): Topic {
 
 function ChatIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12a8 8 0 0 1-8 8H4l2.2-2.9A8 8 0 1 1 21 12Z" />
-      <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
-      <circle cx="13" cy="12" r="1" fill="currentColor" stroke="none" />
-      <circle cx="17" cy="12" r="1" fill="currentColor" stroke="none" />
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4V2.8" />
+      <circle cx="12" cy="2.2" r="0.8" fill="currentColor" stroke="none" />
+      <rect x="4" y="6" width="16" height="12" rx="3.5" />
+      <circle cx="9" cy="11.5" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="11.5" r="1.1" fill="currentColor" stroke="none" />
+      <path d="M10 15h4" />
+      <path d="M2.2 10.5H4M2.2 13.5H4M20 10.5h1.8M20 13.5h1.8" />
+      <path d="M10.5 18v2.5h3V18" />
     </svg>
   );
 }
