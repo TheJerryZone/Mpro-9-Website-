@@ -13,8 +13,9 @@ export default function TechnologyView() {
   const t = useT();
   return (
     <ServicesMotionBoundary>
-      <section className="svc-detail-hero">
-        <div className="svc-inner">
+      <section className="svc-detail-hero svc-technology-hero">
+        <div className="svc-inner svc-tech-hero-inner">
+          <div>
           <nav className="svc-breadcrumbs" aria-label={t("Breadcrumb", "مسار التنقل")}>
             <Link href="/services">{t("Services", "الخدمات")}</Link>
             <span aria-hidden="true">/</span>
@@ -38,6 +39,11 @@ export default function TechnologyView() {
             <a className="svc-link" href="#karbantraq">{t("Discover KARBANTRAQ", "اكتشف KARBANTRAQ")} <Arrow /></a>
             <a className="svc-link" href="#water-resource-intelligence">{t("Water & Resource Intelligence", "ذكاء المياه والموارد")} <Arrow /></a>
           </div>
+          </div>
+          <figure className="svc-tech-hero-image" data-service-reveal="depth">
+            <img src="/images/services/technology-intelligence.jpg" alt={t("Environmental intelligence system visual", "صورة مفاهيمية لنظام الذكاء البيئي")} />
+            <figcaption>{t("Concept visual · data, operations and environmental evidence", "صورة مفاهيمية · البيانات والعمليات والأدلة البيئية")}</figcaption>
+          </figure>
         </div>
       </section>
       <WastraqShowcase standalone />
