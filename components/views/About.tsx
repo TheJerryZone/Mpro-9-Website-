@@ -565,19 +565,19 @@ export default function About() {
           </p>
         </div>
 
-        <ul ref={leadershipWrapRef} className="mt-10 grid gap-5 md:grid-cols-3">
+        <ul ref={leadershipWrapRef} className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-3">
           {leaders.map(([en, ar, role, bio, image], idx) => (
             <li
               key={en}
               ref={(el) => {
                 leaderRefs.current[idx] = el;
               }}
-              className="surface-card group p-4 transition-all hover:-translate-y-0.5"
+              className="surface-card group p-3 transition-all hover:-translate-y-0.5"
             >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-sage">
+              <div className="relative aspect-[5/6] overflow-hidden rounded-xl bg-sage">
                 <img src={image} alt={t(`${en} portrait`, `صورة ${ar}`)} className="h-full w-full object-cover" loading="lazy" />
               </div>
-              <h3 className="mt-4 text-base font-bold tracking-tight text-ink">{lang === "ar" ? ar : en}</h3>
+              <h3 className="mt-3 text-base font-bold tracking-tight text-ink">{lang === "ar" ? ar : en}</h3>
               <p className="mt-0.5 text-xs font-semibold text-mproblue">{role[lang]}</p>
               <p className="mt-2 text-xs leading-relaxed text-ink/70">{bio[lang]}</p>
             </li>

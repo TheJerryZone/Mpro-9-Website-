@@ -9,6 +9,16 @@ import { IconArrow } from "../Icons";
 import { ServiceHowWeWork, ServicesMotionBoundary, SdgReferences } from "./ServiceExperience";
 import "./services.css";
 
+const serviceImages = [
+  "/images/services/municipal-sustainability.jpg",
+  "/images/services/net-zero-roadmap.jpg",
+  "/images/services/epr-traceability.jpg",
+  "/images/services/environmental-credits.jpg",
+  "/images/services/esg-reporting.jpg",
+  "/images/services/waste-intelligence.jpg",
+  "/images/services/recovery-infrastructure.jpg",
+];
+
 export function ServiceNavigation({ current }: { current?: number }) {
   const t = useT();
   const { lang } = useLang();
@@ -42,15 +52,10 @@ export default function ServiceDetail({ index }: { index: number }) {
               <a className="svc-link" href="#what-we-deliver">{t("Explore deliverables", "استكشف المخرجات")} <Arrow /></a>
             </div>
           </div>
-          <div className="svc-detail-hero-visual" data-service-reveal="depth">
-            <div className="svc-image-placeholder svc-image-placeholder-dark">
-              <span className="svc-placeholder-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5-6 6-2-2-5 5" /></svg>
-              </span>
-              <strong>{t("Image to be added", "سيتم إضافة الصورة")}</strong>
-              <small>{service.num} · {service.title[lang]}</small>
-            </div>
-          </div>
+          <figure className="svc-detail-hero-visual" data-service-reveal="depth">
+            <img src={serviceImages[index]} alt={t(`${service.title.en} concept image`, `صورة مفاهيمية لـ ${service.title.ar}`)} />
+            <figcaption>{service.num} · {service.title[lang]}</figcaption>
+          </figure>
         </div>
       </div>
     </section>

@@ -41,7 +41,7 @@ export default function TechnologyView() {
           </div>
           </div>
           <figure className="svc-tech-hero-image" data-service-reveal="depth">
-            <img src="/images/services/technology-intelligence.jpg" alt={t("Environmental intelligence system visual", "صورة مفاهيمية لنظام الذكاء البيئي")} />
+            <img src="/images/services/technology-innovation-hero.jpg" alt={t("Environmental intelligence operations center and recovery facility", "مركز عمليات الذكاء البيئي ومنشأة استرداد الموارد")} />
             <figcaption>{t("Concept visual · data, operations and environmental evidence", "صورة مفاهيمية · البيانات والعمليات والأدلة البيئية")}</figcaption>
           </figure>
         </div>
