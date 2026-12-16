@@ -22,13 +22,13 @@ export default function SustainabilityOverview() {
     t("Advanced MRFs, Dark MRF concepts, robotic segregation, upcycling and resource recovery.", "مرافق MRF متقدمة ومفاهيم Dark MRF والفرز الروبوتي وإعادة التدوير النوعي واسترداد الموارد."),
   ];
   const solutionImages = [
-    "/images/services/circular-systems.jpg",
-    "/images/services/sustainability-solutions.jpg",
-    "/images/services/technology-intelligence.jpg",
-    "/images/services/circular-systems.jpg",
-    "/images/services/water-intelligence.jpg",
-    "/images/services/technology-intelligence.jpg",
-    "/images/services/circular-systems.jpg",
+    "/images/services/municipal-sustainability.jpg",
+    "/images/services/net-zero-roadmap.jpg",
+    "/images/services/epr-traceability.jpg",
+    "/images/services/environmental-credits.jpg",
+    "/images/services/esg-reporting.jpg",
+    "/images/services/waste-intelligence.jpg",
+    "/images/services/recovery-infrastructure.jpg",
   ];
   return <ServicesMotionBoundary>
     <section className="svc-detail-hero">
