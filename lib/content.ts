@@ -317,11 +317,9 @@ export const disciplines: Discipline[] = [
 ];
 
 export const leaders = [
-  ["Pavithra C R", "بافيثرا سي آر", t("Founder and Director", "المؤسِّسة والمديرة"), t("Oversees strategic direction, partnerships and long-term growth across sectors.", "تشرف على التوجه الاستراتيجي والشراكات والنمو طويل الأمد عبر القطاعات.")],
-  ["Dasharath K", "داشاراث ك", t("Managing Director", "العضو المنتدب"), t("Manages administration, planning and operational coordination with a focus on sustainable growth.", "يدير الشؤون الإدارية والتخطيط والتنسيق التشغيلي بتركيز على النمو المستدام.")],
-  ["Nayim A Dalawai", "نعيم أ دالاواي", t("CEO", "الرئيس التنفيذي"), t("Aligns teams, systems and processes to improve performance and execution.", "يوائم الفرق والأنظمة والعمليات لتحسين الأداء والتنفيذ.")],
-  ["Prathamraj P B", "براثامراج بي بي", t("CTO", "الرئيس التقني"), t("Leads product research and technology development, turning ideas into workable solutions.", "يقود بحوث المنتجات وتطوير التقنية ليحوّل الأفكار إلى حلول عملية.")],
-  ["Darshan C", "دارشان سي", t("Vice President / Chief Business Officer", "نائب الرئيس / رئيس الأعمال"), t("Supports partnerships, business coordination and execution across MPRO 9 initiatives.", "يدعم الشراكات وتنسيق الأعمال والتنفيذ في مبادرات MPRO 9.")],
+  ["Dasharath K", "داشاراث ك", t("Founder", "المؤسس"), t("Sets the company’s direction and builds the partnerships behind MPRO 9’s circular economy work.", "يقود توجه الشركة ويبني الشراكات التي تدعم عمل إم برو 9 في الاقتصاد الدائري."), "/images/team/dasharath-k-enhanced.png"],
+  ["Darshan C", "دارشان سي", t("Vice President", "نائب الرئيس"), t("Coordinates growth, partnerships and delivery across MPRO 9 initiatives.", "ينسق النمو والشراكات والتنفيذ عبر مبادرات إم برو 9."), "/images/team/darshan-c-vp-enhanced.png"],
+  ["Dr Samiullah Khan", "د. سامي الله خان", t("Chief Sustainability Officer", "رئيس الاستدامة"), t("Leads sustainability strategy, climate advisory and measurable environmental value creation.", "يقود استراتيجية الاستدامة والاستشارات المناخية وصناعة القيمة البيئية القابلة للقياس."), "/images/team/dr-samiullah-khan-enhanced.png"],
 ] as const;
 
 export type Pillar = {

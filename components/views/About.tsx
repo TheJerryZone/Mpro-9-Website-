@@ -559,14 +559,14 @@ export default function About() {
           </div>
           <p className="max-w-md text-xs text-ink/65">
             {t(
-              "Official portraits will be added as provided by MPRO9 management.",
-              "سيتم إضافة الصور الرسمية للقيادة عند توفيرها من إدارة MPRO9."
+              "Three leaders connecting circular economy strategy, business delivery and sustainability expertise.",
+              "ثلاثة قادة يربطون بين استراتيجية الاقتصاد الدائري وتنفيذ الأعمال وخبرة الاستدامة."
             )}
           </p>
         </div>
 
-        <ul ref={leadershipWrapRef} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {leaders.map(([en, ar, role, bio], idx) => (
+        <ul ref={leadershipWrapRef} className="mt-10 grid gap-5 md:grid-cols-3">
+          {leaders.map(([en, ar, role, bio, image], idx) => (
             <li
               key={en}
               ref={(el) => {
@@ -574,15 +574,8 @@ export default function About() {
               }}
               className="surface-card group p-4 transition-all hover:-translate-y-0.5"
             >
-              <div
-                className="bg-sage text-teal group-hover:bg-ink group-hover:text-orange relative grid aspect-[4/5] place-items-center overflow-hidden rounded-xl transition-colors duration-300"
-                role="img"
-                aria-label={t("Portrait slot", "موضع الصورة")}
-              >
-                <svg viewBox="0 0 80 100" className="w-2/3" fill="none" stroke="currentColor" aria-hidden="true">
-                  <circle cx="40" cy="34" r="17" />
-                  <path d="M10 100c0-48 60-48 60 0" />
-                </svg>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-sage">
+                <img src={image} alt={t(`${en} portrait`, `صورة ${ar}`)} className="h-full w-full object-cover" loading="lazy" />
               </div>
               <h3 className="mt-4 text-base font-bold tracking-tight text-ink">{lang === "ar" ? ar : en}</h3>
               <p className="mt-0.5 text-xs font-semibold text-mproblue">{role[lang]}</p>

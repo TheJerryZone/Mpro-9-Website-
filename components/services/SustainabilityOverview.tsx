@@ -21,6 +21,15 @@ export default function SustainabilityOverview() {
     t("AI waste identification, digital traceability, fleet tracking, connected weighbridges and real-time dashboards.", "تحديد النفايات بالذكاء الاصطناعي والتتبع الرقمي ومتابعة الأسطول والموازين المتصلة ولوحات المعلومات الآنية."),
     t("Advanced MRFs, Dark MRF concepts, robotic segregation, upcycling and resource recovery.", "مرافق MRF متقدمة ومفاهيم Dark MRF والفرز الروبوتي وإعادة التدوير النوعي واسترداد الموارد."),
   ];
+  const solutionImages = [
+    "/images/services/circular-systems.jpg",
+    "/images/services/sustainability-solutions.jpg",
+    "/images/services/technology-intelligence.jpg",
+    "/images/services/circular-systems.jpg",
+    "/images/services/water-intelligence.jpg",
+    "/images/services/technology-intelligence.jpg",
+    "/images/services/circular-systems.jpg",
+  ];
   return <ServicesMotionBoundary>
     <section className="svc-detail-hero">
       <div className="svc-inner">
@@ -36,13 +45,7 @@ export default function SustainabilityOverview() {
         <div className="svc-section-head"><div><p className="svc-kicker" data-service-reveal>{t("Our Sustainability Solutions", "حلول الاستدامة لدينا")}</p><h2 className="svc-title" data-service-reveal="heading">{t("Seven connected solution areas.", "سبعة مجالات مترابطة للحلول.")}</h2></div><p className="svc-copy" data-service-reveal>{t("Explore each specialist practice and the teams it serves.", "استكشف كل تخصص والجهات التي يخدمها.")}</p></div>
         <div className="svc-card-grid">{solutions.map((service, index) => <article className="svc-card svc-overview-card svc-card-dark" key={service.id} id={service.id} data-service-reveal data-service-order={index % 3}>
           <div className="svc-overview-image">
-            <div className="svc-image-placeholder svc-image-placeholder-dark">
-              <span className="svc-placeholder-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5-6 6-2-2-5 5" /></svg>
-              </span>
-              <strong>{t("Image to be added", "سيتم إضافة الصورة")}</strong>
-              <small>{service.num} · {service.title[lang]}</small>
-            </div>
+            <img src={solutionImages[index]} alt={t(`${service.title.en} concept image`, `صورة مفاهيمية لـ ${service.title.ar}`)} loading="lazy" />
           </div>
           <span className="svc-practice-num" style={{ color: "#70b9ff" }}>{service.num}</span>
           <h3>{service.title[lang]}</h3>
