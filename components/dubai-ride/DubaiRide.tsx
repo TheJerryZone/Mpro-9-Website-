@@ -417,7 +417,6 @@ function mountRide(hud: RideHud): () => void {
     if (compact.matches) {
       camera.clearViewOffset();
       camera.fov = Math.max(58, 74 / camera.aspect);
-      // Match each camera stop to the text below the sticky scene, including translated copy.
       waypoints = Array.from(hud.section.querySelectorAll<HTMLElement>('li'), item =>
         item.offsetTop - h + item.offsetHeight / 2 - (window.innerHeight - h - 80) / 2
       );

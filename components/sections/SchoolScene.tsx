@@ -32,7 +32,6 @@ function campus() {
     part(new THREE.BoxGeometry(w, h, d), x, y, z, tint, edge);
   }
 
-  // A stepped site model, with two classroom wings and a solar canopy.
   box(0, -0.36, 0, 9.8, 0.22, 6.4, roof, "#438cff");
   box(0, -0.14, 0, 10, 0.24, 6.6, "#163b58", ice);
   box(0, 0, 0.3, 9.6, 0.06, 5.6, "#134a4e");
@@ -75,7 +74,6 @@ function campus() {
     box(1.38 + i * 0.44, 0.62, 2.38, 0.39, 0.08, 0.42, roof);
   }
 
-  // Batch the architectural details so they don't require a draw call per window.
   model.add(new THREE.Mesh(mergeGeometries(pieces), new THREE.MeshLambertMaterial({ vertexColors: true })));
   model.add(new THREE.LineSegments(mergeGeometries(outlines), new THREE.LineBasicMaterial({ vertexColors: true })));
   return model;

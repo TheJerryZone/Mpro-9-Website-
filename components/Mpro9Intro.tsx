@@ -86,37 +86,32 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         return;
       }
 
-      // Wait briefly for fonts & logo to be ready without stalling on blank frame
-      await Promise.race([
-        document.fonts?.ready ?? Promise.resolve(),
-        wait(350),
-      ]);
-      if (!logo.complete && logo.decode) {
-        await Promise.race([logo.decode().catch(() => undefined), wait(350)]);
-      }
-      if (cancelled) return;
-
-      // Type the wordmark one character at a time before opening the center pill.
-      leftWord.textContent = "";
-      rightWord.textContent = "";
-      await wait(300);
-      for (const character of "MPRO") {
-        leftWord.textContent += character;
-        await wait(170 + Math.random() * 90);
+      const characters = [leftWord, rightWord].flatMap((word, index) => {
+        const spans = Array.from(index ? "9" : "MPRO", (character) => {
+          const span = document.createElement("span");
+          span.className = "mpro9-intro__ch";
+          span.textContent = character;
+          return span;
+        });
+        word.replaceChildren(...spans);
+        return spans;
+      });
+      await wait(260);
+      for (const [index, span] of characters.entries()) {
         if (cancelled) return;
+        characters[index - 1]?.classList.remove("is-caret");
+        span.classList.add("is-on", "is-caret");
+        await wait(index === 3 ? 340 : 150 + Math.random() * 70);
       }
-      await wait(220);
-      rightWord.textContent = "9";
-      await wait(700);
+      await wait(420);
+      characters.at(-1)?.classList.remove("is-caret");
       if (cancelled) return;
 
       const isMobile = window.innerWidth <= 720;
       const fs = parseFloat(getComputedStyle(root).getPropertyValue("--fs")) || 140;
 
-      // Phase 1: Wild-style 2.2s reveal (MPRO9 -> hairline -> slit -> circle -> stadium pill with logo)
       const REVEAL_MS = 2200;
 
-      // 1a. Paper background & flowing white S-curves fade in (45% -> 78%)
       animateEl(
         paper,
         [
@@ -128,7 +123,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         { duration: REVEAL_MS, easing: "linear" },
       );
 
-      // 1b. Word gap starts tight (reads as MPRO9) then expands as the pill opens
       animateEl(
         row,
         [
@@ -140,7 +134,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         { duration: REVEAL_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
       );
 
-      // 1c. Grey hairline overlay fades out between 14% and 30% as the logo inside appears
       animateEl(
         hairline,
         [
@@ -152,7 +145,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         { duration: REVEAL_MS, easing: "linear" },
       );
 
-      // 1d. Logo gently scales into full presence inside the expanding pill
       animateEl(
         logoWrap,
         [
@@ -164,7 +156,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         { duration: REVEAL_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
       );
 
-      // 1e. Pill geometry: hairline -> slit -> circle -> stadium (circle-bordered rectangle)
       if (isMobile) {
         const finalWidth = Math.min(window.innerWidth - 40, fs * 2.9);
         const finalHeight = finalWidth / 1.75;
@@ -262,11 +253,9 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       }
       if (cancelled) return;
 
-      // Subtle settle beat so the user registers the MPRO 9 + logo lockup
       await wait(320);
       if (cancelled) return;
 
-      // Phase 2: Words glide apart while the logo pill morphs into the entrance window
       const glide = (el: HTMLElement, dir: 1 | -1) =>
         animateEl(
           el,
@@ -340,7 +329,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       aria-label="MPRO 9 intro"
       aria-live="polite"
     >
-      {/* Soft paper + flowing white S-curves layer */}
       <div ref={paperRef} className="mpro9-intro__paper" aria-hidden="true">
         <svg
           className="mpro9-intro__curves"
@@ -361,7 +349,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         </svg>
       </div>
 
-      {/* Main hero lockup: MPRO · [pill/circle with logo] · 9 */}
       <main className="mpro9-intro__stage">
         <div ref={rowRef} className="mpro9-intro__row" aria-label="MPRO 9">
           <span ref={leftWordRef} className="mpro9-intro__word">

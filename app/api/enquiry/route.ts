@@ -6,7 +6,7 @@ const fail = (error: string, status: number) => Response.json({ ok: false, error
 export async function POST(req: Request) {
   let body: { type?: string; fields?: Record<string, unknown>; website?: string };
   try { const raw = await req.text(); if (raw.length > 20000) return fail("too_large", 413); body = JSON.parse(raw); } catch { return fail("bad_request", 400); }
-  if (body?.website) return fail("rejected", 400); // honeypot
+  if (body?.website) return fail("rejected", 400);
   const f = Object.fromEntries(Object.entries(body?.fields ?? {}).map(([k, v]) => [k.slice(0, 60), String(v).trim().slice(0, 4000)]));
   if (!f.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email ?? "") || !f.details) return fail("invalid", 422);
 

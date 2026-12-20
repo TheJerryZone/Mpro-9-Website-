@@ -53,8 +53,9 @@ export default function TransparentReveal() {
 
   return (
     <section
+      id="engineering-purpose"
       ref={sectionRef}
-      className="on-light border-t border-black/10 bg-[#FAF9F6] py-24 text-black lg:py-36"
+      className="on-light relative z-[1] -mt-[34svh] bg-[#FAF9F6] py-24 text-black lg:py-36"
     >
       <div className="wrap mx-auto max-w-5xl text-center">
         <span className="inline-flex items-center justify-center gap-2 text-xs font-bold tracking-[0.08em] text-forest">

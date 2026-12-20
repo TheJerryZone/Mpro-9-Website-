@@ -320,6 +320,8 @@ export const leaders = [
   ["Dasharath K", "داشاراث ك", t("Founder", "المؤسس"), t("Sets the company’s direction and builds the partnerships behind MPRO 9’s circular economy work.", "يقود توجه الشركة ويبني الشراكات التي تدعم عمل إم برو 9 في الاقتصاد الدائري."), "/images/team/dasharath-k-enhanced.png"],
   ["Darshan C", "دارشان سي", t("Vice President", "نائب الرئيس"), t("Coordinates growth, partnerships and delivery across MPRO 9 initiatives.", "ينسق النمو والشراكات والتنفيذ عبر مبادرات إم برو 9."), "/images/team/darshan-c-vp-enhanced.png"],
   ["Dr Samiullah Khan", "د. سامي الله خان", t("Chief Sustainability Officer", "رئيس الاستدامة"), t("Leads sustainability strategy, climate advisory and measurable environmental value creation.", "يقود استراتيجية الاستدامة والاستشارات المناخية وصناعة القيمة البيئية القابلة للقياس."), "/images/team/dr-samiullah-khan-enhanced.png"],
+  ["Nayim A Dalawai", "نايم أ دالاوي", t("Chief Executive Officer", "الرئيس التنفيذي"), t("Leads executive direction and business delivery across MPRO 9.", "يقود التوجه التنفيذي وتنفيذ الأعمال عبر إم برو 9."), "/images/team/nayim-a-dalawai.jpeg"],
+  ["Prathamraj P B", "براتامراج بي بي", t("Chief Technology Officer", "الرئيس التنفيذي للتقنية"), t("Leads technology strategy and the development of MPRO 9’s digital and intelligent systems.", "يقود استراتيجية التقنية وتطوير الأنظمة الرقمية والذكية في إم برو 9."), "/images/team/prathamraj-p-b.png"],
 ] as const;
 
 export type Pillar = {

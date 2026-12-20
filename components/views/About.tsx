@@ -106,7 +106,6 @@ export default function About() {
 
   const initialAnchor = useRef(true);
   useEffect(() => {
-    // The WebGL ride replaces a shorter static guide after hydration.
     if (!initialAnchor.current || reducedMotion) return;
     const hash = window.location.hash;
     const frame = requestAnimationFrame(() => {
@@ -559,13 +558,13 @@ export default function About() {
           </div>
           <p className="max-w-md text-xs text-ink/65">
             {t(
-              "Three leaders connecting circular economy strategy, business delivery and sustainability expertise.",
-              "ثلاثة قادة يربطون بين استراتيجية الاقتصاد الدائري وتنفيذ الأعمال وخبرة الاستدامة."
+              "Five leaders connecting circular economy strategy, business delivery, technology and sustainability expertise.",
+              "خمسة قادة يربطون بين استراتيجية الاقتصاد الدائري وتنفيذ الأعمال والتقنية وخبرة الاستدامة."
             )}
           </p>
         </div>
 
-        <ul ref={leadershipWrapRef} className="mx-auto mt-10 grid max-w-4xl gap-5 md:grid-cols-3">
+        <ul ref={leadershipWrapRef} className="mt-10 grid w-full gap-3 md:grid-cols-5">
           {leaders.map(([en, ar, role, bio, image], idx) => (
             <li
               key={en}

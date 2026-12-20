@@ -58,7 +58,6 @@ export default function Nav() {
     const onScroll = () => {
       const firstSection = document.querySelector("main section");
       if (path === "/about" && firstSection?.nextElementSibling) {
-        // The About hero stays pinned behind the journey.
         setSolid(firstSection.nextElementSibling.getBoundingClientRect().top <= 80);
       } else if (firstSection) {
         setSolid(firstSection.getBoundingClientRect().bottom <= 80);
@@ -160,14 +159,14 @@ export default function Nav() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-[80] border-b transition-all duration-500 ${headerTone}`}>
-      <div className="wrap flex h-[5rem] items-center justify-between gap-1 sm:gap-4">
-        <Link href="/" aria-label="MPRO 9 Home" className="shrink-0 flex items-center gap-2.5">
+      <div className="wrap flex h-[5rem] items-center justify-between gap-2 sm:gap-4">
+        <Link href="/" aria-label="MPRO 9 Home" className="min-w-0 shrink-0 flex items-center gap-2.5">
           <Logo light={headerSolid} className="h-10 min-[380px]:h-12 sm:h-14 w-auto" />
         </Link>
 
-        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-6 max-[379px]:[&_button]:px-1.5">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-4 xl:gap-6 max-[379px]:[&_button]:px-1.5">
           <nav
-            className="hidden items-center gap-7 text-[13px] font-semibold lg:flex"
+            className="hidden items-center gap-4 text-[13px] font-semibold lg:flex xl:gap-7"
             aria-label="Main"
             onMouseLeave={() => setHoveredNav(null)}
           >
@@ -212,12 +211,12 @@ export default function Nav() {
                   </Link>
 
                   {hasServices && desktopDropdown === "services" && (
-                    <div id="desktop-services-menu" role="region" aria-label={t("Services menu", "قائمة الخدمات")} className={`absolute start-0 top-full z-[60] mt-0 w-[min(92vw,700px)] rounded-2xl p-4 shadow-2xl backdrop-blur-xl ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
+                    <div id="desktop-services-menu" role="region" aria-label={t("Services menu", "قائمة الخدمات")} className={`fixed inset-x-0 top-[4.5rem] z-[60] mx-auto w-[min(calc(100vw-2rem),720px)] whitespace-normal rounded-2xl p-4 shadow-2xl backdrop-blur-xl before:absolute before:inset-x-0 before:-top-6 before:h-6 before:content-[''] ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
                       <div className="grid grid-cols-[minmax(155px,0.72fr)_minmax(0,1.28fr)] gap-4">
                         <div className="space-y-1" aria-label={t("Service categories", "فئات الخدمات")}>
                             {serviceGroups.map((group, index) => (
                             <Link key={group.key} href={group.href} onClick={closeMenu} aria-current={serviceGroup === index ? "true" : undefined} aria-controls="desktop-service-group-panel" onMouseEnter={() => setServiceGroup(index)} onFocus={() => setServiceGroup(index)} className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-3 text-start text-xs leading-snug transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange ${serviceGroup === index ? "bg-orange/10 text-orange" : headerSolid ? "text-ink/70 hover:bg-black/5 hover:text-ink" : "text-titanium hover:bg-white/5 hover:text-white"}`}>
-                              <span>{group.label}</span><span aria-hidden="true">›</span>
+                              <span className="min-w-0">{group.label}</span><span aria-hidden="true" className="shrink-0 rtl:-scale-x-100">›</span>
                             </Link>
                           ))}
                         </div>
@@ -235,7 +234,7 @@ export default function Nav() {
                   )}
 
                   {hasAbout && desktopDropdown === "about" && (
-                    <div id="desktop-about-menu" role="region" aria-label={t("About menu", "قائمة من نحن")} className={`absolute end-0 top-full z-[60] mt-0 w-[min(88vw,360px)] rounded-2xl p-3 shadow-2xl backdrop-blur-xl ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
+                    <div id="desktop-about-menu" role="region" aria-label={t("About menu", "قائمة من نحن")} className={`absolute end-0 top-full z-[60] mt-0 w-[min(88vw,360px)] whitespace-normal rounded-2xl p-3 shadow-2xl backdrop-blur-xl ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
                       <ul className="space-y-1">
                         {aboutItems.map((item) => <li key={item.label}><Link href={item.href!} onClick={closeMenu} className={`block rounded-lg px-3 py-3 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange ${headerSolid ? "text-ink/70 hover:bg-black/5 hover:text-ink" : "text-titanium hover:bg-white/10 hover:text-white"}`}>{item.label}</Link></li>)}
                       </ul>
@@ -246,18 +245,18 @@ export default function Nav() {
             })}
           </nav>
 
-          <Link href="/contact?subject=consultation" className="hidden rounded-full bg-orange px-4 py-2 text-xs font-bold text-ink shadow-sm transition-transform hover:-translate-y-px hover:bg-[#ff9c4c] sm:inline-flex">{t("Book a Consultation", "احجز استشارة")}</Link>
+          <Link href="/contact?subject=consultation" className="hidden shrink-0 whitespace-nowrap rounded-full bg-orange px-3.5 py-2 text-xs font-bold leading-none text-ink shadow-sm transition-transform hover:-translate-y-px hover:bg-[#ff9c4c] sm:inline-flex xl:px-4">{t("Book a Consultation", "احجز استشارة")}</Link>
 
-          <div className="flex gap-1 text-xs font-semibold" dir="ltr" role="group" aria-label="Language">
-            {(["en", "ar"] as const).map((language) => <button key={language} type="button" lang={language} onClick={() => setLang(language)} aria-pressed={lang === language} className={`rounded-full px-2 py-1 transition-all ${lang === language ? "font-bold text-cyan underline underline-offset-4" : headerSolid ? "text-ink/55 hover:text-ink" : "text-silver hover:text-paper"}`}>{language.toUpperCase()}</button>)}
+          <div className="flex shrink-0 gap-1 text-xs font-semibold" dir="ltr" role="group" aria-label="Language">
+            {(["en", "ar"] as const).map((language) => <button key={language} type="button" lang={language} onClick={() => setLang(language)} aria-pressed={lang === language} className={`shrink-0 rounded-full px-2.5 py-1.5 leading-none transition-all ${lang === language ? "font-bold text-cyan underline underline-offset-4" : headerSolid ? "text-ink/55 hover:text-ink" : "text-silver hover:text-paper"}`}>{language.toUpperCase()}</button>)}
           </div>
 
-          <button type="button" className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold lg:hidden ${headerSolid ? "border-black/15 text-ink" : "border-white/25 text-paper"}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? (lang === "ar" ? "إغلاق" : "Close") : lang === "ar" ? "القائمة" : "Menu"}</button>
+          <button type="button" className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold leading-none lg:hidden ${headerSolid ? "border-black/15 text-ink" : "border-white/25 text-paper"}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? (lang === "ar" ? "إغلاق" : "Close") : lang === "ar" ? "القائمة" : "Menu"}</button>
         </div>
       </div>
 
       <AnimatePresence>
-        {open && <motion.nav id="menu" data-lenis-prevent initial={{ height: 0 }} animate={{ height: "calc(100svh - 5rem)" }} exit={{ height: 0 }} className={`wrap overflow-y-auto border-t lg:hidden ${headerSolid ? "border-black/10 bg-white text-ink" : "border-white/10 bg-charcoal text-paper"}`} aria-label="Mobile Navigation">
+        {open && <motion.nav id="menu" data-lenis-prevent initial={{ height: 0 }} animate={{ height: "calc(100svh - 5rem)" }} exit={{ height: 0 }} className={`w-full overflow-y-auto border-t px-4 min-[380px]:px-6 lg:hidden ${headerSolid ? "border-black/10 bg-white text-ink" : "border-white/10 bg-charcoal text-paper"}`} aria-label="Mobile Navigation">
           {routes.map(([href, label], index) => {
             const hasServices = href === "/services";
             const hasAbout = href === "/about";

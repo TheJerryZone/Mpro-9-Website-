@@ -36,7 +36,7 @@ function HeroLoadingFallback() {
   );
 }
 
-const Scene = dynamic(() => import("./HeroScene"), {
+const Scene = dynamic(() => import("./HeroPalms"), {
   ssr: false,
   loading: () => <HeroLoadingFallback />,
 });
