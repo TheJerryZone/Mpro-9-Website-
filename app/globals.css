@@ -319,9 +319,7 @@ html.mpro9-gate .mpro9-chatbot{display:none}
 .hjp-film{background:#080909}
 .hjp-film video{display:block;width:100%;height:100%;object-fit:cover}
 .hjp-copy{text-shadow:0 1px 2px rgba(3,7,12,.45),0 6px 28px rgba(3,7,12,.4)}
-.hjp-c1{color:#f5f8fc;text-shadow:0 .012em 0 #c6cedb,0 .024em 0 #aeb7c7,0 .036em 0 #96a0b3,0 .048em 0 #7e889c,0 .06em 0 #677084,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
-.hjp-c2{color:#5fe3bd;text-shadow:0 .012em 0 #4cc7a3,0 .024em 0 #3fae8d,0 .036em 0 #349577,0 .048em 0 #2a7d64,0 .06em 0 #216551,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
-.hjp-c3{color:#ffa04d;text-shadow:0 .012em 0 #e8893a,0 .024em 0 #d1752e,0 .036em 0 #b86224,0 .048em 0 #9f501b,0 .06em 0 #864013,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
+.hjp-c1,.hjp-c2,.hjp-c3{color:#f5f8fc;text-shadow:0 .012em 0 #c6cedb,0 .024em 0 #aeb7c7,0 .036em 0 #96a0b3,0 .048em 0 #7e889c,0 .06em 0 #677084,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
 .hjp-layer{display:flex;align-items:center;padding-left:max(var(--gutter),env(safe-area-inset-left) + 10px);padding-right:max(var(--gutter),env(safe-area-inset-right) + 10px);opacity:0;pointer-events:none}
 .hjp-opening{opacity:1;align-items:flex-end;padding-bottom:var(--base);background:linear-gradient(transparent 40%,#060d1a59 60%,#040a16f2)}
 .hjp-brand{display:flex;align-items:center;gap:1em;margin-bottom:.75em;font:800 clamp(11px,.84vw,18px)/1.15 "Manrope Variable",sans-serif;letter-spacing:.22em}
