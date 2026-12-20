@@ -133,7 +133,7 @@ export default function InsightsStrip() {
               aria-label={openArticle.title[lang]}
             >
               <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-5">
-                <div>
+                <div className="min-w-0">
                   <span className="text-xs font-bold uppercase tracking-wider" style={{ color: openArticle.accent }}>
                     {openArticle.categoryLabel[lang]} · {openArticle.readTime[lang]}
                   </span>
@@ -142,7 +142,7 @@ export default function InsightsStrip() {
                 <button
                   type="button"
                   onClick={() => setOpenArticle(null)}
-                  className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white"
+                  className="shrink-0 whitespace-nowrap rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-white"
                 >
                   {t("Close", "إغلاق")}
                 </button>
