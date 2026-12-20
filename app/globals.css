@@ -319,12 +319,14 @@ html.mpro9-gate .mpro9-chatbot{display:none}
 .hjp-film{background:#080909}
 .hjp-film video{display:block;width:100%;height:100%;object-fit:cover}
 .hjp-copy{text-shadow:0 1px 2px rgba(3,7,12,.45),0 6px 28px rgba(3,7,12,.4)}
-.hjp-c1{color:#f5f8fc}.hjp-c2{color:#5fe3bd}.hjp-c3{color:#ffa04d}
+.hjp-c1{color:#f5f8fc;text-shadow:0 .012em 0 #c6cedb,0 .024em 0 #aeb7c7,0 .036em 0 #96a0b3,0 .048em 0 #7e889c,0 .06em 0 #677084,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
+.hjp-c2{color:#5fe3bd;text-shadow:0 .012em 0 #4cc7a3,0 .024em 0 #3fae8d,0 .036em 0 #349577,0 .048em 0 #2a7d64,0 .06em 0 #216551,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
+.hjp-c3{color:#ffa04d;text-shadow:0 .012em 0 #e8893a,0 .024em 0 #d1752e,0 .036em 0 #b86224,0 .048em 0 #9f501b,0 .06em 0 #864013,0 .09em .05em #040a1473,0 .18em .42em #0309148c}
 .hjp-layer{display:flex;align-items:center;padding-left:max(var(--gutter),env(safe-area-inset-left) + 10px);padding-right:max(var(--gutter),env(safe-area-inset-right) + 10px);opacity:0;pointer-events:none}
 .hjp-opening{opacity:1;align-items:flex-end;padding-bottom:var(--base);background:linear-gradient(transparent 40%,#060d1a59 60%,#040a16f2)}
 .hjp-brand{display:flex;align-items:center;gap:1em;margin-bottom:.75em;font:800 clamp(11px,.84vw,18px)/1.15 "Manrope Variable",sans-serif;letter-spacing:.22em}
 .hjp-brand i{width:.54em;height:.54em;border-radius:50%;background:#69b85a;box-shadow:-.82em 0 #247bff,.82em 0 #f28c38;margin:0 .82em}
-.hjp-screen h1,.hjp-value p{margin:0;max-width:100%;font-family:"Manrope Variable","Archivo Variable",sans-serif;font-weight:800;font-synthesis:none;line-height:1.04;letter-spacing:-.035em;text-shadow:0 2px 4px #040a1499,0 10px 32px #040a14a6}
+.hjp-screen h1,.hjp-value p{margin:0;max-width:100%;font-family:"Manrope Variable","Archivo Variable",sans-serif;font-weight:800;font-synthesis:none;line-height:1.04;letter-spacing:-.035em;transform:perspective(900px) rotateX(7deg);transform-origin:0 100%}
 .hjp-screen h1{font-size:clamp(40px,min(6.6vw,10.5svh),136px)}
 .hjp-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:clamp(18px,2.4svh,30px);pointer-events:auto}
 .hjp-btn{display:inline-flex;align-items:center;gap:10px;padding:clamp(12px,1.6svh,16px) clamp(22px,2vw,32px);border-radius:999px;font:700 clamp(13px,1vw,16px)/1 "Manrope Variable",sans-serif;text-decoration:none;transition:transform .2s ease,background .2s ease,border-color .2s ease}
@@ -334,7 +336,8 @@ html.mpro9-gate .mpro9-chatbot{display:none}
 .hjp-btn--ghost:hover{border-color:#fff;transform:translateY(-2px)}
 .hjp-value{justify-content:flex-end;background:linear-gradient(90deg,transparent 22%,#040a1473 52%,#030914f0)}
 [dir=rtl] .hjp-value{background:linear-gradient(270deg,transparent 22%,#040a1473 52%,#030914f0)}
-.hjp-value p{font-size:clamp(34px,min(5.2vw,8.6svh),104px);line-height:1.1;text-align:start}
+.hjp-value p{font-size:clamp(34px,min(5.2vw,8.6svh),104px);line-height:1.1;text-align:start;transform-origin:100% 100%}
+[dir=rtl] .hjp-value p{transform-origin:0 100%}
 .hjp-purpose{justify-content:center;text-align:center}
 .hjp-purpose .hjp-copy{width:min(56vw,96svh,1100px)}
 .hjp-purpose p{margin:0;font:600 clamp(18px,min(2.35vw,4.1svh),54px)/1.22 "Manrope Variable","Archivo Variable",sans-serif;text-wrap:balance;letter-spacing:-.018em}
