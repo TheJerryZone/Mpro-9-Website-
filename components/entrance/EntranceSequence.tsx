@@ -13,7 +13,9 @@ export default function EntranceSequence() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!root.classList.contains("mpro9-gate") && !(window as Window & { __mpro9Gate?: number }).__mpro9Gate) return;
+    const gate = window as Window & { __mpro9Gate?: number };
+    if (!root.classList.contains("mpro9-gate") && !gate.__mpro9Gate) return;
+    gate.__mpro9Gate = 0;
     root.classList.add("mpro9-gate", "mpro9-gate-hold");
     try {
       sessionStorage.setItem("mpro9-intro-seen", "1");
