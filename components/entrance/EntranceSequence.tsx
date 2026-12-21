@@ -1,14 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Mpro9Intro from "../Mpro9Intro";
-import Entrance from "./Entrance";
 import { useT } from "../../lib/i18n";
 
 export default function EntranceSequence() {
   const t = useT();
   const [active, setActive] = useState(false);
-  const [intro, setIntro] = useState(true);
-  const [revealed, setRevealed] = useState(false);
   const [skipping, setSkipping] = useState(false);
 
   useEffect(() => {
@@ -52,8 +49,13 @@ export default function EntranceSequence() {
 
   return (
     <div className={`mpro9-gate-layer${skipping ? " is-skipping" : ""}`}>
-      <Entrance revealed={revealed} onDiveStart={release} onHome={home} onDone={finish} />
-      {intro && <Mpro9Intro onReveal={() => setRevealed(true)} onDone={() => setIntro(false)} />}
+      <Mpro9Intro
+        onReveal={release}
+        onDone={() => {
+          finish();
+          home();
+        }}
+      />
       <button type="button" className="mpro9-gate-skip" onClick={skip}>
         {t("Skip intro", "تخطي المقدمة")}
       </button>

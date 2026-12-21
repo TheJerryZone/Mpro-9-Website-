@@ -50,7 +50,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
   const hairlineRef = useRef<HTMLDivElement>(null);
   const logoWrapRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
-  const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,8 +64,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       const hairline = hairlineRef.current;
       const logoWrap = logoWrapRef.current;
       const logo = logoRef.current;
-      const flash = flashRef.current;
-      const rings = Array.from(root?.querySelectorAll<HTMLElement>(".mpro9-intro__ring") ?? []);
 
       if (
         !root ||
@@ -77,8 +74,7 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         !pill ||
         !hairline ||
         !logoWrap ||
-        !logo ||
-        !flash
+        !logo
       ) {
         return;
       }
@@ -290,88 +286,53 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       });
       pill.getAnimations().forEach((animation) => animation.cancel());
 
-      // The logo backs off, then rushes the viewer until it fills the glass.
+      // The logo flies to its place in the nav bar while the blue floods the screen, then the home page fades in.
+      await wait(540);
+      if (cancelled) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const hit = (Math.max(vw, vh) * 0.92) / logoWrap.offsetWidth;
-      const LUNGE_MS = 860;
-      animateEl(
-        pill,
-        [
-          { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: "999px", offset: 0 },
-          { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: "999px", offset: 0.34, easing: "cubic-bezier(.7, 0, .9, .4)" },
-          { left: "0px", top: "0px", width: `${vw}px`, height: `${vh}px`, borderRadius: "0px", offset: 1 },
-        ],
-        { duration: LUNGE_MS },
-      );
-      await animateEl(
-        logoWrap,
-        [
-          { opacity: 1, transform: "scale(1)", offset: 0, easing: "cubic-bezier(.3, 0, .3, 1)" },
-          { opacity: 1, transform: "scale(0.84)", offset: 0.34, easing: "cubic-bezier(.8, 0, 1, .5)" },
-          { opacity: 1, transform: `scale(${hit})`, offset: 1 },
-        ],
-        { duration: LUNGE_MS },
-      );
-      if (cancelled) return;
-
-      // Impact: the frame jolts and a shockwave runs out from the centre.
-      const IMPACT_MS = 420;
-      const jolt = Math.max(6, vw * 0.006);
-      animateEl(
-        pill,
-        [
-          { transform: "scale(1.035)" },
-          { transform: "scale(1)" },
-        ],
-        { duration: IMPACT_MS, easing: "cubic-bezier(.2, 1.4, .4, 1)" },
-      );
-      rings.forEach((ring, index) =>
-        animateEl(
-          ring,
+      const mark = document.querySelector('header a[aria-label="MPRO 9 Home"] img')?.getBoundingClientRect();
+      const logoFrom = logoWrap.getBoundingClientRect();
+      logoWrap.getAnimations().forEach((animation) => animation.cancel());
+      Object.assign(logoWrap.style, {
+        position: "fixed",
+        left: `${logoFrom.left}px`,
+        top: `${logoFrom.top}px`,
+        width: `${logoFrom.width}px`,
+        height: `${logoFrom.height}px`,
+        opacity: "1",
+        zIndex: "5",
+      });
+      root.append(logoWrap);
+      const cover = (Math.hypot(vw, vh) / Math.min(from.width, from.height)) * 1.03;
+      const flood = animateEl(pill, [{ transform: "scale(1)" }, { transform: `scale(${cover})` }], {
+        duration: 950,
+        easing: "cubic-bezier(.7, 0, .2, 1)",
+      });
+      if (mark?.height) {
+        // The header mark has transparent padding around the cube; match the artwork, not the box.
+        const k = (mark.height * 0.7625) / (logoFrom.height * 0.948);
+        const dx = mark.left + mark.width * 0.527 - (logoFrom.left + logoFrom.width / 2);
+        const dy = mark.top + mark.height * 0.508 - (logoFrom.top + logoFrom.height / 2);
+        await animateEl(
+          logoWrap,
           [
-            { opacity: 0.9, transform: "translate(-50%,-50%) scale(0.15)" },
-            { opacity: 0, transform: "translate(-50%,-50%) scale(1)" },
+            { transform: "translate3d(0,0,0) scale(1)" },
+            { transform: `translate3d(${dx * 0.12}px,${dy * 0.12 + 14}px,0) scale(1.06)`, offset: 0.22 },
+            { transform: `translate3d(${dx}px,${dy}px,0) scale(${k})` },
           ],
-          { duration: 900, delay: index * 130, easing: "cubic-bezier(.16, 1, .3, 1)" },
-        ),
-      );
-      animateEl(flash, [{ opacity: 0.55 }, { opacity: 0 }], { duration: 380, easing: "ease-out" });
-      await animateEl(
-        logoWrap,
-        [
-          { transform: `translate(0,0) scale(${hit * 1.05})` },
-          { transform: `translate(${-jolt}px,${jolt * 0.6}px) scale(${hit * 0.97})`, offset: 0.22 },
-          { transform: `translate(${jolt * 0.7}px,${-jolt * 0.4}px) scale(${hit * 1.01})`, offset: 0.48 },
-          { transform: `translate(${-jolt * 0.3}px,${jolt * 0.2}px) scale(${hit})`, offset: 0.74 },
-          { transform: `translate(0,0) scale(${hit})` },
-        ],
-        { duration: IMPACT_MS, easing: "linear" },
-      );
+          { duration: 1150, easing: "cubic-bezier(.65, 0, .2, 1)" },
+        );
+      }
+      await flood;
       if (cancelled) return;
-
-      // The glass gives way from the point of impact and the world behind takes over.
+      await wait(180);
+      if (cancelled) return;
+      root.classList.add("is-window");
       callbacks.current.onReveal();
-      const THROUGH_MS = 900;
-      const reach = Math.hypot(vw, vh) / 2 + 40;
-      root.classList.add("is-opening");
-      animateEl(
-        logoWrap,
-        [
-          { opacity: 1, transform: `scale(${hit})` },
-          { opacity: 0, transform: `scale(${hit * 1.9})` },
-        ],
-        { duration: THROUGH_MS * 0.7, easing: "cubic-bezier(.5, 0, .8, .6)" },
-      );
-      await animateEl(
-        root,
-        [
-          { "--mpro9-hole": "0px", opacity: 1, offset: 0 } as Keyframe,
-          { opacity: 1, offset: 0.6 },
-          { "--mpro9-hole": `${reach}px`, opacity: 0, offset: 1 } as Keyframe,
-        ],
-        { duration: THROUGH_MS, easing: "cubic-bezier(.6, 0, .3, 1)" },
-      );
+      animateEl(logoWrap, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 420, easing: "ease-out" });
+      await animateEl(pill, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)" });
+      if (cancelled) return;
       if (!cancelled) callbacks.current.onDone();
     };
 
@@ -418,6 +379,7 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
           </span>
 
           <div ref={pillRef} className="mpro9-intro__pill">
+            <div className="mpro9-intro__fill" aria-hidden="true" />
             <div ref={logoWrapRef} className="mpro9-intro__logo-wrap">
               <img
                 ref={logoRef}
@@ -435,9 +397,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         </div>
 
       </main>
-      <div className="mpro9-intro__ring" aria-hidden="true" />
-      <div className="mpro9-intro__ring" aria-hidden="true" />
-      <div ref={flashRef} className="mpro9-intro__flash" aria-hidden="true" />
     </div>
   );
 }

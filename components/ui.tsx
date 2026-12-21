@@ -100,7 +100,7 @@ export function Hero({
       />
       <div data-reveal-group className="wrap pointer-events-none relative pb-14 pt-32 lg:pb-16">
         {kicker && (
-          <p className={`${kickerBadge ? "mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-300 backdrop-blur-md" : "mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-medium text-emerald-300 backdrop-blur-md"} ${kickerClassName}`}>
+          <p className={`${kickerBadge ? "mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-300" : "mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-xs font-medium text-emerald-300"} ${kickerClassName}`}>
             <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
             {kicker}
           </p>

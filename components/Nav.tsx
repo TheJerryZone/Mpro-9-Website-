@@ -149,7 +149,7 @@ export default function Nav() {
 
   const headerSolid = solid || archiveUi;
   const headerTone = headerSolid
-    ? "border-black/10 bg-white/96 text-ink backdrop-blur-xl shadow-[0_12px_36px_-14px_rgba(16,29,53,0.18)]"
+    ? "border-black/10 bg-white text-ink shadow-[0_12px_36px_-14px_rgba(16,29,53,0.18)]"
     : "border-transparent bg-gradient-to-b from-ink/75 to-transparent text-paper";
 
   const closeMenu = () => {

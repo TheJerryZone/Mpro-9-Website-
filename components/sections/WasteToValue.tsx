@@ -7,6 +7,17 @@ import { useLang, useT } from "../../lib/i18n";
 import { wasteToValueStages } from "../../lib/content";
 import { H } from "../ui";
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+const PANEL = {
+  enter: (x: number) => ({ opacity: 0, x: 56 * x }),
+  show: { opacity: 1, x: 0, transition: { duration: 0.45, ease: EASE, staggerChildren: 0.07 } },
+  exit: (x: number) => ({ opacity: 0, x: -56 * x, transition: { duration: 0.18 } }),
+};
+const ITEM = {
+  enter: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+};
+
 export default function WasteToValue({ embedded = false }: { embedded?: boolean }) {
   const { lang } = useLang();
   const t = useT();
@@ -14,6 +25,7 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
   const [selected, setSelected] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [inView, setInView] = useState(false);
+  const [seen, setSeen] = useState(embedded);
   const contentRef = useRef<HTMLDivElement>(null);
   const manualOverrideRef = useRef(false);
 
@@ -22,6 +34,7 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
     if (!el || embedded || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
+      ScrollTrigger.create({ trigger: el, start: 'top 72%', once: true, onEnter: () => setSeen(true) });
       ScrollTrigger.create({ trigger: el, start: 'top 50%', end: 'bottom 25%', onToggle: self => setInView(self.isActive) });
       const media = gsap.matchMedia();
       media.add('(min-width: 1024px) and (min-height: 720px)', () => {
@@ -49,6 +62,9 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
     setSelected(idx);
   };
 
+  const [move, setMove] = useState({ at: 0, dir: 1 });
+  if (move.at !== selected) setMove({ at: selected, dir: selected > move.at ? 1 : -1 });
+  const slide = move.dir * (lang === "ar" ? -1 : 1);
   const stage = wasteToValueStages[selected];
   const progressPct = ((selected + 1) / wasteToValueStages.length) * 100;
 
@@ -74,39 +90,32 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
         <button type="button" aria-pressed={autoPlay && selected !== 7} className="motion-autoplay-control rounded-full border border-white/25 px-4 py-2 text-paper" onClick={() => { manualOverrideRef.current = false; if(selected === 7) { setSelected(0); setAutoPlay(true); } else { setAutoPlay(v => !v); } }}>{selected === 7 ? t("Replay journey", "إعادة الرحلة") : autoPlay ? t("Pause", "إيقاف") : t("Play journey", "تشغيل الرحلة")}</button>
       </div>
       <div className="mt-6 hidden lg:block">
-        <div className="grid grid-cols-8 gap-2" role="tablist" aria-label={t("Waste to value stages", "مراحل التحويل إلى قيمة")}>
-          {wasteToValueStages.map((s, idx) => {
-            const active = idx === selected;
-            const passed = idx < selected;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => pickStage(idx)}
-                className={`group flex flex-col items-start rounded-xl border p-2.5 text-start transition-all ${
-                  active
-                    ? "border-orange bg-midnight text-paper shadow-lg"
-                    : passed
-                    ? "border-emerald/35 bg-charcoal text-titanium"
-                    : "border-white/10 bg-[#121720] text-silver hover:border-white/25 hover:text-paper"
-                }`}
-              >
-                <span
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${
-                    active ? "bg-orange text-ink" : passed ? "bg-emerald/25 text-lime" : "bg-white/10 text-silver"
-                  }`}
-                >
-                  {s.num}
-                </span>
-                <span className="mt-2 text-xs font-semibold leading-snug">{s.title[lang]}</span>
-              </button>
-            );
-          })}
+        <div
+          className="wtv-track relative grid grid-cols-8"
+          role="tablist"
+          data-seen={seen}
+          aria-label={t("Waste to value stages", "مراحل التحويل إلى قيمة")}
+          style={{ "--p": selected / (wasteToValueStages.length - 1) } as React.CSSProperties}
+        >
+          <span className="wtv-rail" aria-hidden="true"><i /><b /></span>
+          {wasteToValueStages.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === selected}
+              data-state={idx === selected ? "active" : idx < selected ? "passed" : "idle"}
+              onClick={() => pickStage(idx)}
+              className="wtv-step"
+              style={{ "--i": idx } as React.CSSProperties}
+            >
+              <span className="wtv-node">{s.num}</span>
+              <span className="wtv-step__title">{s.title[lang]}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="mt-4 rounded-2xl border border-white/12 bg-[#141A24] p-7 lg:p-8" role="tabpanel">
+        <div className="wtv-panel relative mt-6 overflow-hidden rounded-2xl border border-white/12 bg-[#141A24] p-7 lg:p-8" role="tabpanel" data-seen={seen}>
           <div className="mb-5 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
             <div className="flex items-center gap-3 text-xs">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stage.color }} aria-hidden="true" />
@@ -134,20 +143,22 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
             </div>
           </div>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" custom={slide} initial={false}>
             <motion.div
               key={stage.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2 }}
-              className="min-h-[185px] grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center"
+              custom={slide}
+              variants={PANEL}
+              initial="enter"
+              animate="show"
+              exit="exit"
+              className="relative min-h-[185px] grid gap-8 lg:grid-cols-[1.25fr_0.75fr] lg:items-center"
             >
-              <div>
-                <h3 className="text-2xl font-bold tracking-tight text-paper md:text-3xl">{stage.title[lang]}</h3>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed text-silver">{stage.body[lang]}</p>
+              <span className="wtv-ghost" aria-hidden="true">{stage.num}</span>
+              <div className="relative">
+                <motion.h3 variants={ITEM} className="text-2xl font-bold tracking-tight text-paper md:text-3xl">{stage.title[lang]}</motion.h3>
+                <motion.p variants={ITEM} className="mt-3 max-w-2xl text-base leading-relaxed text-silver">{stage.body[lang]}</motion.p>
               </div>
-              <div className="rounded-xl border border-emerald/35 bg-ink p-5">
+              <motion.div variants={ITEM} className="relative rounded-xl border border-emerald/35 bg-ink p-5">
                 <p className="text-xs font-bold text-lime">
                   {t("Documented Output", "المخرج الموثّق")}
                 </p>
@@ -155,7 +166,7 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
                 <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-gradient-to-r from-cyan via-orange to-lime transition-all duration-500" style={{ width: `${progressPct}%` }} />
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -181,14 +192,24 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
                   <span className="text-sm text-silver">{active ? "−" : "+"}</span>
                 </div>
                 <h3 className="mt-1 text-base font-bold text-paper">{s.title[lang]}</h3>
-                {active && (
-                  <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-sm">
-                    <p className="text-silver">{s.body[lang]}</p>
-                    <p className="font-medium text-lime">
-                      {t("Output:", "المخرج:")} {s.output[lang]}
-                    </p>
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {active && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-3 space-y-2 border-t border-white/10 pt-3 text-sm">
+                        <p className="text-silver">{s.body[lang]}</p>
+                        <p className="font-medium text-lime">
+                          {t("Output:", "المخرج:")} {s.output[lang]}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </button>
             </li>
           );

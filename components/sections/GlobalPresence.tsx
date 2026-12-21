@@ -164,7 +164,7 @@ function RealGlobalMap({
             aria-hidden="true"
           />
           <span className="relative mx-auto block h-4 w-4 rounded-full border-2 border-paper bg-mproblue shadow-md transition-transform duration-300 group-hover:scale-125" />
-          <span className="mt-2 block whitespace-nowrap rounded-full border border-mproblue/60 bg-[#05070B]/92 px-2.5 py-0.5 font-mono text-[10px] font-bold text-paper shadow-md backdrop-blur-md">
+          <span className="mt-2 block whitespace-nowrap rounded-full border border-mproblue/60 bg-[#05070B]/92 px-2.5 py-0.5 font-mono text-[10px] font-bold text-paper shadow-md">
             DUBAI, UAE · HQ
           </span>
         </button>
@@ -189,13 +189,13 @@ function RealGlobalMap({
             aria-hidden="true"
           />
           <span className="relative mx-auto block h-4 w-4 rounded-full border-2 border-paper bg-freshgreen shadow-md transition-transform duration-300 group-hover:scale-125" />
-          <span className="mt-2 block whitespace-nowrap rounded-full border border-freshgreen/50 bg-[#05070B]/92 px-2.5 py-0.5 font-mono text-[10px] font-bold text-paper shadow-md backdrop-blur-md">
+          <span className="mt-2 block whitespace-nowrap rounded-full border border-freshgreen/50 bg-[#05070B]/92 px-2.5 py-0.5 font-mono text-[10px] font-bold text-paper shadow-md">
             MYSURU, INDIA · OPS
           </span>
         </button>
       )}
 
-      <div className="pointer-events-none absolute bottom-2 end-2 rounded-md bg-[#05070B]/85 px-2 py-0.5 text-[9px] text-silver/80 backdrop-blur-xs">
+      <div className="pointer-events-none absolute bottom-2 end-2 rounded-md bg-[#05070B]/85 px-2 py-0.5 text-[9px] text-silver/80">
         Esri Map Tiles (Keyless)
       </div>
     </div>

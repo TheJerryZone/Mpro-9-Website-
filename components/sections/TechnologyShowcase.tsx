@@ -68,7 +68,7 @@ export default function TechnologyShowcase() {
     if (reducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      if (descriptionRef.current) gsap.from(descriptionRef.current.children, { x: -50, opacity: 0, filter: "blur(6px)", stagger: 0.18, duration: 0.75, ease: "power3.out", scrollTrigger: { trigger: descriptionRef.current, start: "top 72%", once: true } });
+      if (descriptionRef.current) gsap.from(descriptionRef.current.children, { x: -50, opacity: 0, stagger: 0.18, duration: 0.75, ease: "power3.out", scrollTrigger: { trigger: descriptionRef.current, start: "top 72%", once: true } });
     }, sectionRef);
     const st = ScrollTrigger.create({
       trigger: sectionRef.current,

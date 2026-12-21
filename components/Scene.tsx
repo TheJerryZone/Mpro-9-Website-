@@ -25,7 +25,7 @@ function HeroLoadingFallback() {
               letterSpacing: "-0.025em",
             }}
           >
-            Engineering a Circular Future
+            Engineering a Sustainable Future
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">
             Turning Waste into Environmental and Economic Value. We unite industrial automation, robotics, optical vision AI, and operational software for governments and enterprises.
