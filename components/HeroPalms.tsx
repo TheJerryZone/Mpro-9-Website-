@@ -33,6 +33,7 @@ const ARRIVAL_RATE = 0.75;
 const HANDOFF_END = 243;
 const SEQ_STEP = 2;
 const SEQ_COUNT = 331;
+const STILLS = [0, 210, 425, 557];
 type Frame = ImageBitmap | HTMLImageElement;
 
 export default function HeroPalms() {
@@ -111,6 +112,7 @@ export default function HeroPalms() {
     let shown = -1;
     let generation = 0;
     let loader: AbortController | null = null;
+    let loadedView = "";
     const decode = (blob: Blob): Promise<Frame> =>
       "createImageBitmap" in window
         ? createImageBitmap(blob)
@@ -177,11 +179,15 @@ export default function HeroPalms() {
       const abort = (loader = new AbortController());
       const order: number[] = [];
       const queued = new Set<number>();
-      for (let step = 16; step >= 1; step >>= 1) {
-        for (let k = 0; k < SEQ_COUNT; k += step) {
-          if (!queued.has(k)) order.push(k);
-          queued.add(k);
-        }
+      const queue = (k: number) => {
+        if (!queued.has(k)) order.push(k);
+        queued.add(k);
+      };
+      loadedView = view;
+      // Reduced motion only ever shows the stills, so fetch nothing else.
+      if (mq.matches) STILLS.forEach((n) => queue(Math.round(n / SEQ_STEP)));
+      else for (let step = 16; step >= 1; step >>= 1) {
+        for (let k = 0; k < SEQ_COUNT; k += step) queue(k);
       }
       let next = 0;
       const pull = async () => {
@@ -280,7 +286,7 @@ export default function HeroPalms() {
         archiveOn = on;
         window.dispatchEvent(new Event(on ? "mpro9-archive-ui-on" : "mpro9-archive-ui-off"));
       }
-      const still = n < 172 ? 0 : n < 286 ? 210 : n < 470 ? 425 : 557;
+      const still = n < 172 ? STILLS[0] : n < 286 ? STILLS[1] : n < 470 ? STILLS[2] : STILLS[3];
       const frame = n >= HANDOFF_END ? n : played + (n / HANDOFF_END) * (HANDOFF_END - played);
       desiredFrame = mq.matches ? still : Math.min(Math.round(frame), FADE_START);
       paint();
@@ -315,6 +321,7 @@ export default function HeroPalms() {
     };
     const onMedia = () => {
       setReduced(mq.matches);
+      if (loadedView) loadFrames(loadedView);
       readScroll();
     };
     landscape.addEventListener("change", chooseFraming);
