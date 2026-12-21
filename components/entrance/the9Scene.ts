@@ -47,81 +47,152 @@ function easeInOutQuart(t: number): number {
   return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 }
 
-function createBrushedMetalTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#808080";
-    ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y++) {
-      const shade = 112 + Math.floor(((Math.sin(y * 1.7) * 0.5 + 0.5) * 18) + (Math.cos(y * 5.3) * 8));
-      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
-      ctx.fillRect(0, y, 256, 1);
+function createBrushedMetalTextures(): { bump: THREE.CanvasTexture; rough: THREE.CanvasTexture } {
+  const size = 256;
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext("2d");
+
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext("2d");
+
+  if (bCtx && rCtx) {
+    bCtx.fillStyle = "#808080";
+    bCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = "#424242";
+    rCtx.fillRect(0, 0, size, size);
+
+    for (let y = 0; y < size; y++) {
+      const grain = Math.sin(y * 1.9) * 14 + Math.cos(y * 6.7) * 9 + Math.sin(y * 13.1) * 5;
+      const bVal = Math.max(0, Math.min(255, Math.round(128 + grain)));
+      bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      bCtx.fillRect(0, y, size, 1);
+
+      const rVal = Math.max(24, Math.min(110, Math.round(58 + grain * 0.85)));
+      rCtx.fillStyle = `rgb(${rVal},${rVal},${rVal})`;
+      rCtx.fillRect(0, y, size, 1);
     }
-    for (let i = 0; i < 420; i++) {
-      const y = (i * 37) % 256;
-      const x = (i * 73) % 256;
-      const w = 40 + ((i * 19) % 120);
-      const bright = i % 2 === 0 ? 158 : 96;
-      ctx.fillStyle = `rgba(${bright},${bright},${bright},0.22)`;
-      ctx.fillRect(x, y, w, 1);
+
+    for (let i = 0; i < 520; i++) {
+      const y = (i * 41) % size;
+      const x = (i * 79) % size;
+      const w = 36 + ((i * 23) % 140);
+      const bright = i % 2 === 0 ? 172 : 88;
+      bCtx.fillStyle = `rgba(${bright},${bright},${bright},0.22)`;
+      bCtx.fillRect(x, y, w, 1);
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
-  return tex;
+
+  const bump = new THREE.CanvasTexture(bumpCanvas);
+  bump.wrapS = THREE.RepeatWrapping;
+  bump.wrapT = THREE.RepeatWrapping;
+  bump.repeat.set(3, 3);
+
+  const rough = new THREE.CanvasTexture(roughCanvas);
+  rough.wrapS = THREE.RepeatWrapping;
+  rough.wrapT = THREE.RepeatWrapping;
+  rough.repeat.set(3, 3);
+
+  return { bump, rough };
 }
 
-function buildStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x03050a);
-
-  const addPanel = (
-    w: number,
-    h: number,
-    color: number,
-    pos: [number, number, number],
-    look: [number, number, number] = [0, 0, 0],
-  ) => {
-    const geo = new THREE.PlaneGeometry(w, h);
-    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(...pos);
-    mesh.lookAt(...look);
-    envScene.add(mesh);
+/**
+ * Instant (<5ms) procedural studio cubemap for photorealistic brushed-titanium
+ * reflections without PMREMGenerator shader compilation stalls.
+ */
+function buildStudioCubeMap(): THREE.CubeTexture {
+  const makeFace = (draw: (ctx: CanvasRenderingContext2D, s: number) => void) => {
+    const s = 128;
+    const c = document.createElement("canvas");
+    c.width = s;
+    c.height = s;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#04070e";
+    ctx.fillRect(0, 0, s, s);
+    draw(ctx, s);
+    return c;
   };
 
-  // Overhead cool-silver softbox strips for photorealistic titanium reflections
-  addPanel(18, 3.2, 0xeef4ff, [0, 8.2, 3.5]);
-  addPanel(14, 1.8, 0xffffff, [0, 6.8, -3.2]);
-  // Front-facing studio key softbox so flat front faces catch rich brushed-silver sheen
-  addPanel(14, 4.5, 0x8ea4c2, [0, 2.2, 11.5]);
-  addPanel(9, 2.2, 0xd8e6f8, [-3.8, 4.8, 10.2]);
-  // Electric-blue high-contrast side rim reflector
-  addPanel(4.6, 11, 0x2f63ff, [-9.2, 1.2, 3.2]);
-  addPanel(3.0, 8.5, 0x38bdf8, [-7.2, 3.8, -2.6]);
-  // Crisp titanium silver fill on opposite flank
-  addPanel(4.0, 10, 0xd8e4f2, [9.2, 2.0, 4.0]);
-  addPanel(5.5, 2.2, 0x9fb3cc, [5.8, -3.8, 5.2]);
-  // Subtle warm industrial amber under-bounce
-  addPanel(7.5, 1.8, 0xf59e0b, [2.5, -7.6, 2.8]);
-
-  const envRT = pmrem.fromScene(envScene, 0.03);
-  envScene.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) {
-      obj.geometry.dispose();
-      (obj.material as THREE.Material).dispose();
-    }
+  // +X (right): crisp titanium silver fill reflector
+  const px = makeFace((ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, 0, s);
+    g.addColorStop(0, "#0b1324");
+    g.addColorStop(0.28, "#cbd8ea");
+    g.addColorStop(0.48, "#ffffff");
+    g.addColorStop(0.66, "#94a3b8");
+    g.addColorStop(1, "#090d16");
+    ctx.fillStyle = g;
+    ctx.fillRect(s * 0.14, 0, s * 0.72, s);
   });
-  pmrem.dispose();
-  return envRT.texture;
+
+  // -X (left): electric-blue high-contrast rim light
+  const nx = makeFace((ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, s);
+    g.addColorStop(0, "#071022");
+    g.addColorStop(0.32, "#2f63ff");
+    g.addColorStop(0.5, "#7dd3fc");
+    g.addColorStop(0.68, "#1d4ed8");
+    g.addColorStop(1, "#050914");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // +Y (top): twin architectural overhead softbox strips
+  const py = makeFace((ctx, s) => {
+    ctx.fillStyle = "#0a1220";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(s * 0.08, s * 0.16, s * 0.84, s * 0.22);
+    ctx.fillStyle = "#dbeafe";
+    ctx.fillRect(s * 0.12, s * 0.58, s * 0.76, s * 0.18);
+  });
+
+  // -Y (bottom): dark obsidian floor with subtle industrial amber bounce
+  const ny = makeFace((ctx, s) => {
+    const g = ctx.createRadialGradient(s * 0.6, s * 0.5, 4, s * 0.5, s * 0.5, s * 0.6);
+    g.addColorStop(0, "#f59e0b");
+    g.addColorStop(0.38, "#78350f");
+    g.addColorStop(1, "#03050a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+  });
+
+  // +Z (front): studio fill gradient + angled silver sheen strips for front faces
+  const pz = makeFace((ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, s, s);
+    g.addColorStop(0, "#1e293b");
+    g.addColorStop(0.38, "#64748b");
+    g.addColorStop(0.52, "#cbd5e1");
+    g.addColorStop(0.68, "#334155");
+    g.addColorStop(1, "#0c1322");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+
+    ctx.save();
+    ctx.translate(s * 0.5, s * 0.5);
+    ctx.rotate(-0.42);
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.fillRect(-s, -s * 0.12, s * 2, s * 0.14);
+    ctx.fillStyle = "rgba(56,189,248,0.45)";
+    ctx.fillRect(-s, s * 0.16, s * 2, s * 0.08);
+    ctx.restore();
+  });
+
+  // -Z (back): deep black with razor blue horizon
+  const nz = makeFace((ctx, s) => {
+    ctx.fillStyle = "#020409";
+    ctx.fillRect(0, 0, s, s);
+    ctx.fillStyle = "rgba(47,99,255,0.55)";
+    ctx.fillRect(0, s * 0.48, s, s * 0.05);
+  });
+
+  const cube = new THREE.CubeTexture([px, nx, py, ny, pz, nz]);
+  cube.needsUpdate = true;
+  cube.colorSpace = THREE.SRGBColorSpace;
+  return cube;
 }
 
 function createArcPlateGeometry(
@@ -129,7 +200,7 @@ function createArcPlateGeometry(
   outerR: number,
   arcAngle: number,
   depth: number,
-  bevelSize = 0.035,
+  bevelSize = 0.032,
 ): THREE.ExtrudeGeometry {
   const half = arcAngle / 2;
   const shape = new THREE.Shape();
@@ -142,17 +213,17 @@ function createArcPlateGeometry(
     bevelEnabled: true,
     bevelThickness: bevelSize,
     bevelSize,
-    bevelSegments: 2,
-    curveSegments: 16,
+    bevelSegments: 1,
+    curveSegments: 12,
   });
   geo.translate(0, 0, -depth / 2);
   return geo;
 }
 
-function createBeveledBlockGeometry(w: number, h: number, d: number, bevel = 0.03): THREE.ExtrudeGeometry {
+function createBeveledBlockGeometry(w: number, h: number, d: number, bevel = 0.028): THREE.ExtrudeGeometry {
   const hw = w / 2;
   const hh = h / 2;
-  const r = Math.min(bevel * 1.3, hw * 0.3, hh * 0.3);
+  const r = Math.min(bevel * 1.25, hw * 0.28, hh * 0.28);
   const shape = new THREE.Shape();
   shape.moveTo(-hw + r, -hh);
   shape.lineTo(hw - r, -hh);
@@ -169,60 +240,86 @@ function createBeveledBlockGeometry(w: number, h: number, d: number, bevel = 0.0
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 2,
+    bevelSegments: 1,
   });
   geo.translate(0, 0, -d / 2);
   return geo;
 }
 
 export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): The9Controller {
+  // Reject slow software rasterizers (e.g. SwiftShader) so the 3-second budget is never breached
+  const gl =
+    canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
+    }) ||
+    canvas.getContext("webgl", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
+    });
+
+  if (!gl) {
+    throw new Error("Hardware WebGL unavailable");
+  }
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
+    context: gl,
     antialias: true,
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.28;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const envMap = buildStudioEnvironment(renderer);
+  const envMap = buildStudioCubeMap();
   scene.environment = envMap;
 
-  const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 60);
+  const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 60);
 
-  // Materials
-  const brushedTex = createBrushedMetalTexture();
-  const titaniumMat = new THREE.MeshStandardMaterial({
+  // Photorealistic machined-metal materials
+  const { bump: brushedBump, rough: brushedRough } = createBrushedMetalTextures();
+  const titaniumMat = new THREE.MeshPhysicalMaterial({
     color: 0xe6eef8,
-    metalness: 0.88,
-    roughness: 0.24,
-    envMapIntensity: 1.65,
-    bumpMap: brushedTex,
-    bumpScale: 0.009,
+    metalness: 0.92,
+    roughness: 0.22,
+    roughnessMap: brushedRough,
+    bumpMap: brushedBump,
+    bumpScale: 0.01,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 1.55,
   });
-  const gunmetalMat = new THREE.MeshStandardMaterial({
-    color: 0x3a4a62,
-    metalness: 0.86,
-    roughness: 0.3,
-    envMapIntensity: 1.45,
-    bumpMap: brushedTex,
-    bumpScale: 0.007,
+  const gunmetalMat = new THREE.MeshPhysicalMaterial({
+    color: 0x3b4d66,
+    metalness: 0.88,
+    roughness: 0.28,
+    roughnessMap: brushedRough,
+    bumpMap: brushedBump,
+    bumpScale: 0.008,
+    clearcoat: 0.2,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 1.35,
   });
   const chromeMat = new THREE.MeshStandardMaterial({
-    color: 0xf1f5f9,
+    color: 0xf8fafc,
     metalness: 1.0,
-    roughness: 0.1,
-    envMapIntensity: 1.9,
+    roughness: 0.09,
+    envMapIntensity: 1.85,
   });
   const blueSeamMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     emissive: 0x2f63ff,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 2.3,
     metalness: 0.2,
-    roughness: 0.15,
+    roughness: 0.14,
   });
   const amberAccentMat = new THREE.MeshStandardMaterial({
     color: 0xfbbf24,
@@ -233,27 +330,25 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   });
 
   // Lights
-  const ambientLight = new THREE.AmbientLight(0x9cb8e0, 0.15);
+  const ambientLight = new THREE.AmbientLight(0xb8d0ee, 0.18);
   scene.add(ambientLight);
 
-  // Traveling electric-blue flash light (0-0.6s) + specular sweep
-  const flashLight = new THREE.PointLight(0x3b82f6, 0, 22, 1.3);
+  const flashLight = new THREE.PointLight(0x3b82f6, 0, 24, 1.25);
   flashLight.position.set(-6, 0.4, 3.8);
   scene.add(flashLight);
 
-  const sweepLight = new THREE.DirectionalLight(0x60a5fa, 2.2);
+  const sweepLight = new THREE.DirectionalLight(0x7dd3fc, 2.4);
   sweepLight.position.set(-5, 3.5, 5.5);
   scene.add(sweepLight);
 
-  const keyLight = new THREE.DirectionalLight(0xe2ecff, 1.6);
-  keyLight.position.set(3.5, 5.2, 6.0);
+  const keyLight = new THREE.DirectionalLight(0xeef5ff, 2.1);
+  keyLight.position.set(3.5, 5.2, 6.2);
   scene.add(keyLight);
 
-  const amberRimLight = new THREE.PointLight(0xf59e0b, 1.6, 14, 1.5);
-  amberRimLight.position.set(3.2, -3.4, 2.6);
+  const amberRimLight = new THREE.PointLight(0xf59e0b, 1.8, 15, 1.4);
+  amberRimLight.position.set(3.4, -3.4, 2.8);
   scene.add(amberRimLight);
 
-  // Root group for the entire 3D sculpture
   const assemblyGroup = new THREE.Group();
   scene.add(assemblyGroup);
 
@@ -265,16 +360,18 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   };
 
   // =========================================================================
-  // 1. UPPER LOOP OF THE 3D "9" — 8 interlocking machined turbine/ring modules
+  // 1. UPPER LOOP OF THE 3D "9" — 8 machined titanium & carbon-steel modules
   // =========================================================================
   const loopCenterY = 0.68;
   const loopInnerR = 0.56;
   const loopOuterR = 1.08;
   const ringSegments = 8;
   const segAngle = (Math.PI * 2) / ringSegments;
-  const plateGeo = trackGeo(createArcPlateGeometry(loopInnerR, loopOuterR, segAngle - 0.045, 0.42, 0.03));
-  const chassisGeo = trackGeo(createArcPlateGeometry(loopInnerR + 0.06, loopOuterR - 0.04, segAngle - 0.08, 0.54, 0.02));
-  const rimTrimGeo = trackGeo(createArcPlateGeometry(loopOuterR - 0.055, loopOuterR + 0.015, segAngle - 0.06, 0.16, 0.012));
+  const plateGeo = trackGeo(createArcPlateGeometry(loopInnerR, loopOuterR, segAngle - 0.04, 0.44, 0.03));
+  const chassisGeo = trackGeo(createArcPlateGeometry(loopInnerR + 0.05, loopOuterR - 0.03, segAngle - 0.075, 0.56, 0.02));
+  const rimTrimGeo = trackGeo(createArcPlateGeometry(loopOuterR - 0.055, loopOuterR + 0.018, segAngle - 0.05, 0.16, 0.012));
+  const boltGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.032, 0.06, 6));
+  boltGeo.rotateX(Math.PI / 2);
 
   for (let i = 0; i < ringSegments; i++) {
     const angle = i * segAngle;
@@ -284,15 +381,19 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
     const backing = new THREE.Mesh(chassisGeo, gunmetalMat);
     backing.position.z = -0.06;
     const rim = new THREE.Mesh(rimTrimGeo, chromeMat);
-    rim.position.z = 0.19;
+    rim.position.z = 0.2;
 
-    unit.add(outerPlate, backing, rim);
+    // Precision hex fastener bolt on each machined segment
+    const bolt = new THREE.Mesh(boltGeo, chromeMat);
+    bolt.position.set(loopInnerR + 0.14, 0, 0.25);
 
-    // Subtle industrial amber calibration markers on opposing joints
+    unit.add(outerPlate, backing, rim, bolt);
+
+    // Subtle industrial amber calibration markers on opposing collar joints
     if (i === 0 || i === 4) {
-      const pinGeo = trackGeo(createBeveledBlockGeometry(0.14, 0.055, 0.08, 0.01));
+      const pinGeo = trackGeo(createBeveledBlockGeometry(0.15, 0.055, 0.08, 0.01));
       const pin = new THREE.Mesh(pinGeo, amberAccentMat);
-      pin.position.set((loopInnerR + loopOuterR) * 0.5, 0, 0.25);
+      pin.position.set((loopInnerR + loopOuterR) * 0.52, 0, 0.26);
       unit.add(pin);
     }
 
@@ -326,24 +427,28 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
       targetRot,
       startScale: 0.88,
       delay: 0.02 + i * 0.032,
-      span: 0.64,
+      span: 0.62,
     });
   }
 
-  // Inner optical electric-blue ring seam (inside the 9's eye)
-  const opticalRingGeo = trackGeo(new THREE.TorusGeometry(loopInnerR - 0.03, 0.024, 12, 64));
+  // Inner optical electric-blue ring + machined inner chrome collar
+  const opticalRingGeo = trackGeo(new THREE.TorusGeometry(loopInnerR - 0.03, 0.024, 10, 48));
   const opticalRing = new THREE.Mesh(opticalRingGeo, blueSeamMat);
-  opticalRing.position.set(0, loopCenterY, 0.16);
+  opticalRing.position.set(0, loopCenterY, 0.17);
   assemblyGroup.add(opticalRing);
+
+  const innerCollarGeo = trackGeo(new THREE.TorusGeometry(loopInnerR - 0.075, 0.018, 8, 48));
+  const innerCollar = new THREE.Mesh(innerCollarGeo, chromeMat);
+  innerCollar.position.set(0, loopCenterY, 0.14);
+  assemblyGroup.add(innerCollar);
 
   // =========================================================================
   // 2. DESCENDING STEM & SWEEPING TAIL OF THE 3D "9" — 7 interlocking spine blocks
   // =========================================================================
-  // Architectural curve from right edge of upper loop sweeping down & left
   const tailWaypoints: Array<{ x: number; y: number; rotZ: number; w: number; h: number }> = [
-    { x: 0.82, y: 0.18, rotZ: -0.06, w: 0.48, h: 0.56 },
-    { x: 0.78, y: -0.28, rotZ: -0.18, w: 0.48, h: 0.56 },
-    { x: 0.65, y: -0.72, rotZ: -0.40, w: 0.48, h: 0.56 },
+    { x: 0.82, y: 0.22, rotZ: -0.05, w: 0.49, h: 0.58 },
+    { x: 0.78, y: -0.26, rotZ: -0.18, w: 0.49, h: 0.58 },
+    { x: 0.65, y: -0.71, rotZ: -0.40, w: 0.48, h: 0.58 },
     { x: 0.40, y: -1.10, rotZ: -0.74, w: 0.47, h: 0.56 },
     { x: 0.04, y: -1.36, rotZ: -1.16, w: 0.46, h: 0.56 },
     { x: -0.38, y: -1.45, rotZ: -1.52, w: 0.45, h: 0.54 },
@@ -352,19 +457,18 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
 
   tailWaypoints.forEach((wp, idx) => {
     const unit = new THREE.Group();
-    const outerGeo = trackGeo(createBeveledBlockGeometry(wp.w, wp.h, 0.42, 0.032));
-    const innerGeo = trackGeo(createBeveledBlockGeometry(wp.w * 0.72, wp.h * 0.82, 0.52, 0.022));
-    const seamGeo = trackGeo(createBeveledBlockGeometry(0.045, wp.h * 0.78, 0.06, 0.008));
+    const outerGeo = trackGeo(createBeveledBlockGeometry(wp.w, wp.h, 0.44, 0.032));
+    const innerGeo = trackGeo(createBeveledBlockGeometry(wp.w * 0.72, wp.h * 0.82, 0.54, 0.022));
+    const seamGeo = trackGeo(createBeveledBlockGeometry(0.048, wp.h * 0.78, 0.06, 0.008));
 
     const outer = new THREE.Mesh(outerGeo, idx % 2 === 0 ? titaniumMat : gunmetalMat);
     const backing = new THREE.Mesh(innerGeo, gunmetalMat);
     backing.position.z = -0.06;
     const chromeStrip = new THREE.Mesh(seamGeo, idx === 3 || idx === 6 ? amberAccentMat : chromeMat);
-    chromeStrip.position.set(wp.w * 0.34, 0, 0.22);
+    chromeStrip.position.set(wp.w * 0.34, 0, 0.23);
 
     unit.add(outer, backing, chromeStrip);
 
-    // Start as industrial structural girders / cantilevered trusses across the frame
     const side = idx % 2 === 0 ? 1 : -1;
     const startPos = new THREE.Vector3(
       wp.x + side * (1.8 + idx * 0.14),
@@ -400,8 +504,8 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   // =========================================================================
   const trussGroup = new THREE.Group();
   scene.add(trussGroup);
-  const beamGeo = trackGeo(createBeveledBlockGeometry(5.6, 0.14, 0.22, 0.02));
-  const strutGeo = trackGeo(createBeveledBlockGeometry(0.16, 4.4, 0.22, 0.02));
+  const beamGeo = trackGeo(createBeveledBlockGeometry(5.6, 0.15, 0.24, 0.02));
+  const strutGeo = trackGeo(createBeveledBlockGeometry(0.16, 4.4, 0.24, 0.02));
   const trussBeams: THREE.Mesh[] = [
     new THREE.Mesh(beamGeo, gunmetalMat),
     new THREE.Mesh(beamGeo, gunmetalMat),
@@ -414,11 +518,10 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   trussBeams[3].position.set(2.35, 0, -1.5);
   trussBeams.forEach((b) => trussGroup.add(b));
 
-  // Initial state driven by GSAP timeline
   const state: The9State = {
     flashX: -7.5,
     flashIntensity: 0,
-    ambientLevel: 0.04,
+    ambientLevel: 0.06,
     assemble: 0,
     lockPulse: 0,
     morphToLogo: 0,
@@ -443,21 +546,19 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   resize();
 
   const renderFrame = () => {
-    // 1. Lights
     flashLight.position.set(state.flashX, 0.25, 3.6);
-    flashLight.intensity = state.flashIntensity * 34;
+    flashLight.intensity = state.flashIntensity * 36;
     ambientLight.intensity = state.ambientLevel;
     sweepLight.position.set(state.sweepX, 3.2, 5.2);
-    sweepLight.intensity = 1.6 + state.lockPulse * 3.8;
-    amberRimLight.intensity = 1.2 + state.amberPulse * 5.2;
+    sweepLight.intensity = 1.8 + state.lockPulse * 3.8;
+    amberRimLight.intensity = 1.4 + state.amberPulse * 5.2;
 
-    // 2. Optical seam & amber glow
-    blueSeamMat.emissiveIntensity = 0.35 + clamp01((state.assemble - 0.55) / 0.45) * 2.2 + state.lockPulse * 3.5;
+    blueSeamMat.emissiveIntensity = 0.4 + clamp01((state.assemble - 0.55) / 0.45) * 2.2 + state.lockPulse * 3.5;
     const ringScale = 0.6 + 0.4 * easeOutExpo(clamp01((state.assemble - 0.35) / 0.65));
     opticalRing.scale.setScalar(ringScale);
-    amberAccentMat.emissiveIntensity = 0.8 + state.amberPulse * 3.4;
+    innerCollar.scale.setScalar(ringScale);
+    amberAccentMat.emissiveIntensity = 0.9 + state.amberPulse * 3.4;
 
-    // 3. Mechanical module convergence into 3D "9"
     for (let i = 0; i < modules.length; i++) {
       const m = modules[i];
       const localT = clamp01((state.assemble - m.delay) / m.span);
@@ -468,11 +569,9 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
         THREE.MathUtils.lerp(m.startRot.y, m.targetRot.y, k),
         THREE.MathUtils.lerp(m.startRot.z, m.targetRot.z, k),
       );
-      const s = THREE.MathUtils.lerp(m.startScale, 1, k);
-      m.mesh.scale.setScalar(s);
+      m.mesh.scale.setScalar(THREE.MathUtils.lerp(m.startScale, 1, k));
     }
 
-    // 4. Retract background industrial trusses cleanly as 9 locks in
     const retract = easeInOutQuart(clamp01((state.assemble - 0.25) / 0.65));
     trussBeams[0].position.y = 1.85 + retract * 3.2;
     trussBeams[1].position.y = -1.85 - retract * 3.2;
@@ -480,16 +579,13 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
     trussBeams[3].position.x = 2.35 + retract * 4.0;
     trussGroup.visible = retract < 0.99;
 
-    // 5. Morph 3D "9" into official MPRO 9 logo (1.5s - 1.95s)
     const morph = easeInOutQuart(clamp01(state.morphToLogo));
     assemblyGroup.rotation.y = morph * Math.PI * 0.48;
     assemblyGroup.rotation.x = morph * -0.12;
-    const scaleOut = 1 - morph * 0.36;
-    assemblyGroup.scale.setScalar(scaleOut);
+    assemblyGroup.scale.setScalar(1 - morph * 0.36);
     assemblyGroup.position.z = -morph * 2.2;
     assemblyGroup.position.y = morph * 0.14;
 
-    // 6. Camera choreography
     const aspectPull = camera.aspect < 0.85 ? 1.85 : camera.aspect < 1.15 ? 0.8 : 0;
     camera.position.set(state.camX, state.camY, state.camZ + aspectPull);
     camera.lookAt(state.lookX, state.lookY, 0);
@@ -505,7 +601,8 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
     chromeMat.dispose();
     blueSeamMat.dispose();
     amberAccentMat.dispose();
-    brushedTex.dispose();
+    brushedBump.dispose();
+    brushedRough.dispose();
     envMap.dispose();
     renderer.dispose();
   };
