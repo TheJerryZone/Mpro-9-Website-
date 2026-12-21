@@ -266,6 +266,16 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
     throw new Error("Hardware WebGL unavailable");
   }
 
+  const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+  const rendererName = String(
+    (debugExt ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) : "") ||
+      gl.getParameter(gl.RENDERER) ||
+      "",
+  );
+  if (/swiftshader|llvmpipe|softpipe|software|mesa offscreen|microsoft basic render/i.test(rendererName)) {
+    throw new Error(`Software WebGL renderer detected: ${rendererName}`);
+  }
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
     context: gl,

@@ -293,28 +293,28 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
       .to(wordmarkSheenGroup, { opacity: 0, duration: 0.08, ease: "none" }, 2.22);
 
     // =========================================================================
-    // PHASE 4: 2.30s - 2.92s — Scale Forward & Seamless Transition to Hero
+    // PHASE 4: 2.25s - 2.75s — Scale Forward & Seamless Transition to Hero
     // =========================================================================
-    tl.call(triggerReveal, undefined, 2.30)
+    tl.call(triggerReveal, undefined, 2.25)
       .to(
         logoStage,
         {
           scale: 2.45,
           opacity: 0,
           filter: "blur(5px)",
-          duration: 0.58,
+          duration: 0.48,
           ease: "power3.in",
         },
-        2.30,
+        2.25,
       )
       .to(
         backdrop,
         {
           opacity: 0,
-          duration: 0.54,
+          duration: 0.44,
           ease: "power2.inOut",
         },
-        2.36,
+        2.30,
       );
 
     // Start timeline on the first clean frame so 0.00s-0.60s never skips
@@ -322,8 +322,8 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
       if (!disposed) tl.play(0);
     });
 
-    // Strict 3.0s safety cap so users are never delayed
-    const watchdog = window.setTimeout(triggerDone, 3000);
+    // Strict 2.9s safety cap so total navigation-to-hero stays under 3.0s
+    const watchdog = window.setTimeout(triggerDone, 2900);
 
     return () => {
       disposed = true;
