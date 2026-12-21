@@ -20,7 +20,7 @@ type MenuGroup = {
   action?: MenuEntry;
 };
 
-type Dropdown = "services" | "about" | null;
+type Dropdown = "services" | "projects" | null;
 
 export default function Nav() {
   const { lang, setLang } = useLang();
@@ -33,13 +33,13 @@ export default function Nav() {
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [serviceGroup, setServiceGroup] = useState(0);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
-  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
 
   useEffect(() => {
     setOpen(false);
     setDesktopDropdown(null);
     setMobileServicesOpen(false);
-    setMobileAboutOpen(false);
+    setMobileProjectsOpen(false);
     setArchiveUi(false);
   }, [path]);
 
@@ -70,7 +70,7 @@ export default function Nav() {
         setOpen(false);
         setDesktopDropdown(null);
         setMobileServicesOpen(false);
-        setMobileAboutOpen(false);
+        setMobileProjectsOpen(false);
       }
     };
     onScroll();
@@ -139,17 +139,13 @@ export default function Nav() {
     },
   ];
 
-  const aboutItems: MenuEntry[] = [
-    { label: t("Company Overview", "نبذة عن الشركة"), href: "/about#company-overview" },
-    { label: t("Mission & Vision", "الرسالة والرؤية"), href: "/about#mission-vision" },
-    { label: t("Who We Are", "من نحن"), href: "/about#who-we-are" },
-    { label: t("Leadership Team", "فريق القيادة"), href: "/about#leadership-team" },
-    { label: t("Impact & Insights", "الأثر والرؤى"), href: "/about#impact-insights" },
+  const projectItems: MenuEntry[] = [
+    { label: t("The Dubai School Model", "نموذج مدرسة دبي"), href: "/projects#proposed-service" },
   ];
 
   const headerSolid = solid || archiveUi;
   const headerTone = headerSolid
-    ? "border-black/10 bg-white/96 text-ink backdrop-blur-xl shadow-[0_12px_36px_-14px_rgba(16,29,53,0.18)]"
+    ? `border-black/10 text-ink shadow-[0_12px_36px_-14px_rgba(16,29,53,0.18)] ${path === "/" ? "bg-white" : "bg-white/96 backdrop-blur-xl"}`
     : "border-transparent bg-gradient-to-b from-ink/75 to-transparent text-paper";
 
   const closeMenu = () => {
@@ -174,8 +170,8 @@ export default function Nav() {
               const active = isActive(href);
               const showOrangeLine = hoveredNav ? hoveredNav === href : active;
               const hasServices = href === "/services";
-              const hasAbout = href === "/about";
-              const hasDropdown = hasServices || hasAbout;
+              const hasProjects = href === "/projects";
+              const hasDropdown = hasServices || hasProjects;
               return (
                 <div
                   key={href}
@@ -183,13 +179,13 @@ export default function Nav() {
                   onMouseEnter={() => {
                     setHoveredNav(href);
                     if (hasServices) setDesktopDropdown("services");
-                    else if (hasAbout) setDesktopDropdown("about");
+                    else if (hasProjects) setDesktopDropdown("projects");
                   }}
                   onMouseLeave={() => { if (hasDropdown) setDesktopDropdown(null); }}
                   onFocusCapture={() => {
                     setHoveredNav(href);
                     if (hasServices) setDesktopDropdown("services");
-                    else if (hasAbout) setDesktopDropdown("about");
+                    else if (hasProjects) setDesktopDropdown("projects");
                   }}
                   onBlur={event => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -202,8 +198,8 @@ export default function Nav() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     aria-haspopup={hasDropdown ? "true" : undefined}
-                    aria-expanded={hasServices ? desktopDropdown === "services" : hasAbout ? desktopDropdown === "about" : undefined}
-                    aria-controls={hasServices ? "desktop-services-menu" : hasAbout ? "desktop-about-menu" : undefined}
+                    aria-expanded={hasServices ? desktopDropdown === "services" : hasProjects ? desktopDropdown === "projects" : undefined}
+                    aria-controls={hasServices ? "desktop-services-menu" : hasProjects ? "desktop-projects-menu" : undefined}
                     className={`navlink relative whitespace-nowrap tracking-[0.06em] no-underline after:hidden transition-colors ${lang === "en" ? "uppercase" : ""} ${showOrangeLine ? "font-bold text-orange" : headerSolid ? "text-ink/75 hover:text-orange" : "text-titanium hover:text-orange"}`}
                   >
                     {label[lang]}
@@ -233,10 +229,10 @@ export default function Nav() {
                     </div>
                   )}
 
-                  {hasAbout && desktopDropdown === "about" && (
-                    <div id="desktop-about-menu" role="region" aria-label={t("About menu", "قائمة من نحن")} className={`absolute end-0 top-full z-[60] mt-0 w-[min(88vw,360px)] whitespace-normal rounded-2xl p-3 shadow-2xl backdrop-blur-xl ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
+                  {hasProjects && desktopDropdown === "projects" && (
+                    <div id="desktop-projects-menu" role="region" aria-label={t("Projects menu", "قائمة المشاريع")} className={`absolute end-0 top-full z-[60] mt-0 w-[min(88vw,360px)] whitespace-normal rounded-2xl p-3 shadow-2xl backdrop-blur-xl ${headerSolid ? "border border-black/10 bg-white text-ink" : "border border-white/15 bg-ink text-paper"}`}>
                       <ul className="space-y-1">
-                        {aboutItems.map((item) => <li key={item.label}><Link href={item.href!} onClick={closeMenu} className={`block rounded-lg px-3 py-3 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange ${headerSolid ? "text-ink/70 hover:bg-black/5 hover:text-ink" : "text-titanium hover:bg-white/10 hover:text-white"}`}>{item.label}</Link></li>)}
+                        {projectItems.map((item) => <li key={item.label}><Link href={item.href!} onClick={closeMenu} className={`block rounded-lg px-3 py-3 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange ${headerSolid ? "text-ink/70 hover:bg-black/5 hover:text-ink" : "text-titanium hover:bg-white/10 hover:text-white"}`}>{item.label}</Link></li>)}
                       </ul>
                     </div>
                   )}
@@ -259,7 +255,7 @@ export default function Nav() {
         {open && <motion.nav id="menu" data-lenis-prevent initial={{ height: 0 }} animate={{ height: "calc(100svh - 5rem)" }} exit={{ height: 0 }} className={`w-full overflow-y-auto border-t px-4 min-[380px]:px-6 lg:hidden ${headerSolid ? "border-black/10 bg-white text-ink" : "border-white/10 bg-charcoal text-paper"}`} aria-label="Mobile Navigation">
           {routes.map(([href, label], index) => {
             const hasServices = href === "/services";
-            const hasAbout = href === "/about";
+            const hasProjects = href === "/projects";
             return <motion.div key={href} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04 }}>
               <Link href={href} onClick={closeMenu} className={`display block border-b py-5 text-2xl ${headerSolid ? "border-black/10" : "border-white/10"} ${isActive(href) ? "text-orange" : headerSolid ? "text-ink" : "text-paper"}`}>{label[lang]}</Link>
               {hasServices && <div className={`border-b pb-3 ${headerSolid ? "border-black/10" : "border-white/10"}`}>
@@ -275,10 +271,10 @@ export default function Nav() {
                   </details>)}
                 </div>}
               </div>}
-              {hasAbout && <div className={`border-b pb-3 ${headerSolid ? "border-black/10" : "border-white/10"}`}>
-                <button type="button" aria-expanded={mobileAboutOpen} aria-controls="mobile-about-menu" onClick={() => setMobileAboutOpen((value) => !value)} className="py-3 text-sm font-semibold text-cyan">{t("Browse About sections", "تصفح أقسام من نحن")} {mobileAboutOpen ? "−" : "+"}</button>
-                {mobileAboutOpen && <ul id="mobile-about-menu" className={`space-y-1 border-s ps-4 pb-2 ${headerSolid ? "border-black/15" : "border-white/15"}`}>
-                  {aboutItems.map((item) => <li key={item.label}><Link href={item.href!} onClick={closeMenu} className={`block py-2 text-sm ${headerSolid ? "text-ink/70 hover:text-ink" : "text-titanium hover:text-white"}`}>{item.label}</Link></li>)}
+              {hasProjects && <div className={`border-b pb-3 ${headerSolid ? "border-black/10" : "border-white/10"}`}>
+                <button type="button" aria-expanded={mobileProjectsOpen} aria-controls="mobile-projects-menu" onClick={() => setMobileProjectsOpen((value) => !value)} className="py-3 text-sm font-semibold text-cyan">{t("Browse project models", "تصفح نماذج المشاريع")} {mobileProjectsOpen ? "−" : "+"}</button>
+                {mobileProjectsOpen && <ul id="mobile-projects-menu" className={`space-y-1 border-s ps-4 pb-2 ${headerSolid ? "border-black/15" : "border-white/15"}`}>
+                  {projectItems.map((item) => <li key={item.label}><Link href={item.href!} onClick={closeMenu} className={`block py-2 text-sm ${headerSolid ? "text-ink/70 hover:text-ink" : "text-titanium hover:text-white"}`}>{item.label}</Link></li>)}
                 </ul>}
               </div>}
             </motion.div>;

@@ -49,9 +49,9 @@ export function useSend(type: "contact" | "project") {
   const message = {
     idle: "", sending: t("Sending…", "جارٍ الإرسال…"),
     sent: t("Your message has been sent. Thank you.", "تم إرسال رسالتك. شكراً لك."),
-    not_configured: t("Not sent: online submission is not set up yet. Please email info@mpro9.com.", "لم يُرسل: الإرسال عبر الموقع غير مُفعّل بعد. يرجى مراسلتنا على info@mpro9.com."),
+    not_configured: t("Not sent: online submission is not set up yet. Please email info@mpro9.ae.", "لم يُرسل: الإرسال عبر الموقع غير مُفعّل بعد. يرجى مراسلتنا على info@mpro9.ae."),
     rate_limited: t("Not sent: too many attempts. Try again in a few minutes.", "لم يُرسل: محاولات كثيرة. أعد المحاولة بعد دقائق."),
-    error: t("Not sent. Please try again or email info@mpro9.com.", "لم يُرسل. أعد المحاولة أو راسلنا على info@mpro9.com."),
+    error: t("Not sent. Please try again or email info@mpro9.ae.", "لم يُرسل. أعد المحاولة أو راسلنا على info@mpro9.ae."),
   }[state];
   return { state, send, message };
 }

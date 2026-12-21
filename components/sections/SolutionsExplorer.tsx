@@ -10,8 +10,27 @@ import { useViewportAutoplay } from "../useExperienceMotion";
 
 const AUTO_INTERVAL_MS = 3000;
 
-function SolutionGraphic({ index, color }: { index: number; color: string }) {
-  const svgs = [
+function SolutionGraphic({ index, color, className = "" }: { index: number; color: string; className?: string }) {
+  const visuals = [
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/jdL6UNoRHFTcmpefTqDkwe.jpg", "Municipal waste collection and recovery operations"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/8yGkWDsrnmJY5TuBnQeGoK.jpg", "Net-zero transition and carbon reduction"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/Xs7855MtaSAywMQcVpWAym.jpg", "Extended producer responsibility and packaging recovery"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/733jCm6BX28caz6EyC8NYX.jpg", "Carbon credit and environmental value measurement"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/8VFP4LkNEL3ohAFGKhjxZT.jpg", "Environmental reporting and climate evidence"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZs4p/hYpMFQafqLyJLQxJcCioRh.jpg", "Smart waste management technology"],
+    ["https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZs4p/2KiWomSZxwBLxSN747mWzX.webp", "Sustainable infrastructure and circular economy"],
+  ] as const;
+  const [remoteSrc, alt] = visuals[index % visuals.length];
+  const src = index === 5 ? "/images/services/waste-intelligence.jpg" : index === 6 ? "/images/services/recovery-infrastructure.jpg" : remoteSrc;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={`h-36 w-52 shrink-0 object-cover ${className}`}
+      loading="lazy"
+    />
+  );
+  /* const svgs = [
     <g key="0" stroke={color} strokeWidth="1.5" fill="none">
       <rect x="24" y="96" width="38" height="44" />
       <rect x="74" y="64" width="46" height="76" />
@@ -69,7 +88,7 @@ function SolutionGraphic({ index, color }: { index: number; color: string }) {
     <svg viewBox="0 0 260 165" className="h-44 w-full max-w-sm" aria-hidden="true">
       {svgs[index % svgs.length]}
     </svg>
-  );
+  ); */
 }
 
 export default function SolutionsExplorer() {
@@ -188,7 +207,7 @@ export default function SolutionsExplorer() {
               transition={{ duration: 0.22 }}
               className="relative"
             >
-              <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-start">
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_13rem] md:items-start">
                 <div>
                   <span
                     className="font-mono text-xs font-bold uppercase tracking-widest"
@@ -303,6 +322,9 @@ export default function SolutionsExplorer() {
                     className="overflow-hidden border-t border-white/12"
                   >
                     <div className="p-4.5 pt-3.5">
+                      <div className="mb-4 overflow-hidden rounded-lg border border-white/10 bg-charcoal/70 p-2">
+                        <SolutionGraphic index={idx} color={s.accentColor} className="!h-44 !w-full !shrink-0 rounded object-cover" />
+                      </div>
                       <p className="text-sm leading-relaxed text-paper/85">{s.summary[lang]}</p>
                       <ul className="mt-3 space-y-1.5 text-sm text-paper/80">
                         {s.bullets.map((b) => (

@@ -6,7 +6,6 @@ import { useLang, useT } from "../../lib/i18n";
 import { contact, leaders } from "../../lib/content";
 import { FieldDef, Fields, Honeypot, useSend, useValidate, Values } from "../form";
 import DubaiRide from "../dubai-ride/DubaiRide";
-import AboutCapabilityVisual from "../sections/AboutCapabilityVisual";
 import { Cta, H, Section } from "../ui";
 import { useAboutMotion } from "../sections/useAboutMotion";
 import styles from "./About.module.css";
@@ -44,6 +43,7 @@ export default function About() {
         "هندسة أنظمة الاسترداد مغلقة الحلقة وخلايا الفرز الروبوتية والبنية الرقمية لتدفق المواد."
       ),
       visual: t("AI VISION", "الرؤية الذكية"),
+      image: "/images/services/recovery-infrastructure.jpg",
       accent: "#15966A",
       from: { x: -70, y: 0, rot: -4, scale: 0.96 },
     },
@@ -55,6 +55,7 @@ export default function About() {
         "توفير سجلات تشغيلية موحدة وقياس الموازين وتحليلات الرؤية الحاسوبية عبر WASTRAQ وSortiva."
       ),
       visual: t("CONNECTED DATA", "بيانات متصلة"),
+      image: "/images/services/water-intelligence.jpg",
       accent: "#0EA5E9",
       from: { x: 70, y: 0, rot: 4, scale: 0.96 },
     },
@@ -66,6 +67,7 @@ export default function About() {
         "توجيه الحكومات والمؤسسات من التدقيق الأساسي إلى خرائط طريق الحياد الصفري وتقارير ESG الموثقة."
       ),
       visual: t("NET ZERO", "الحياد الصفري"),
+      image: "/images/services/esg-reporting.jpg",
       accent: "#69B85A",
       from: { x: 0, y: 0, rot: 0, scale: 0.82 },
     },
@@ -77,6 +79,7 @@ export default function About() {
         "ربط أساطيل الجمع ومحطات التحويل ومرافق استرداد المواد في عمليات يومية قابلة للمساءلة."
       ),
       visual: t("FIELD SYSTEMS", "الأنظمة الميدانية"),
+      image: "/images/services/waste-intelligence.jpg",
       accent: "#F28C38",
       from: { x: 0, y: -36, rot: 8, scale: 0.9 },
     },
@@ -88,6 +91,7 @@ export default function About() {
         "هيكلة خطوط الأساس للانبعاثات وسجلات الانبعاثات المتجنبة عبر منصة KARBANTRAQ."
       ),
       visual: t("CARBON LEDGER", "سجل الكربون"),
+      image: "/images/services/environmental-credits.jpg",
       accent: "#2F63FF",
       from: { x: 0, y: 64, rot: -4, scale: 0.88 },
     },
@@ -99,6 +103,7 @@ export default function About() {
         "تطوير البحث التطبيقي في الرؤية الحاسوبية وأنظمة التحويل الحيوي وأجهزة إنترنت الأشياء الميدانية."
       ),
       visual: t("CLIMATE R&D", "البحث المناخي"),
+      image: "/images/services/technology-innovation-hero.jpg",
       accent: "#0E8A7D",
       from: { x: 45, y: 36, rot: 5, scale: 0.92 },
     },
@@ -519,11 +524,17 @@ export default function About() {
             className={`${styles.capDetail} flex flex-col justify-between rounded-2xl border p-7 sm:p-9`}
             style={{ borderColor: `${capabilities[activeCap].accent}55` }}
           >
-            <div className={styles.capabilityVisual} data-visual={capabilities[activeCap].num}>
-              <AboutCapabilityVisual
-                num={capabilities[activeCap].num}
-                label={capabilities[activeCap].visual}
+            <div className={`${styles.capabilityVisual} !p-0`} data-visual={capabilities[activeCap].num}>
+              <img
+                src={capabilities[activeCap].image}
+                alt={capabilities[activeCap].title}
+                className="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
               />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07111e]/85 via-transparent to-transparent" aria-hidden="true" />
+              <span className="relative z-10 self-end justify-self-start px-4 pb-3 font-mono text-xs font-bold tracking-[0.14em] text-white drop-shadow-lg">
+                {capabilities[activeCap].visual}
+              </span>
             </div>
             <div>
               <span

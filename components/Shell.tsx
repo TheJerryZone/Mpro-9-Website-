@@ -21,6 +21,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (path === "/") {
+      const jump = (event: Event) => {
+        const top = (event as CustomEvent<{ top?: number }>).detail?.top;
+        if (typeof top === "number") window.scrollTo({ top, behavior: "smooth" });
+      };
+      window.addEventListener("mpro9-smooth-scroll", jump);
+      return () => window.removeEventListener("mpro9-smooth-scroll", jump);
+    }
     const lenis = new Lenis({ anchors: true, duration: 1.05 });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
@@ -47,9 +55,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Blur reveals dominate scroll cost on the long home page, so they are skipped there only.
+    const blur = (px: number) => (path === "/" ? {} : { filter: `blur(${px}px)` });
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".reveal").filter(el => !el.closest("[data-reveal-group], [data-choreo]")).forEach((el) =>
-        gsap.from(el, { y: 24, opacity: 0, filter: "blur(6px)", duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
+        gsap.from(el, { y: 24, opacity: 0, ...blur(6), duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach(group => {
         const targets = Array.from(group.children).filter(el => el instanceof HTMLElement);
         const rows = group.dataset.revealGroup === "rows";
@@ -65,16 +75,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (mode === "unfold") gsap.set(el, { clipPath: "inset(0 0 0% 0)" });
         const fromVars: gsap.TweenVars =
           mode === "left"
-            ? { x: -56, opacity: 0, filter: "blur(6px)" }
+            ? { x: -56, opacity: 0, ...blur(6) }
             : mode === "right"
-            ? { x: 56, opacity: 0, filter: "blur(6px)" }
+            ? { x: 56, opacity: 0, ...blur(6) }
             : mode === "depth"
-            ? { scale: 0.9, opacity: 0, filter: "blur(10px)" }
+            ? { scale: 0.9, opacity: 0, ...blur(10) }
             : mode === "unfold"
             ? { clipPath: "inset(0 0 100% 0)", opacity: 0.4 }
             : mode === "rotate"
-            ? { y: 34, rotation: -3, scale: 0.96, opacity: 0, filter: "blur(6px)" }
-            : { y: 36, opacity: 0, filter: "blur(8px)" };
+            ? { y: 34, rotation: -3, scale: 0.96, opacity: 0, ...blur(6) }
+            : { y: 36, opacity: 0, ...blur(8) };
         gsap.from(el, {
           ...fromVars,
           duration: 0.85,
@@ -91,6 +101,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           sections.forEach((section, index) => {
             if (index <= 1 || section.hasAttribute("data-reveal-group") || section.querySelector("[data-reveal-group]")) return;
             const variant = section.dataset.homeAnimation;
+            if (variant === "journey") return;
             const targets = Array.from(section.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
             if (!targets.length) return;
             const fromVars: gsap.TweenVars =
@@ -106,7 +117,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 ? { x: 48, rotation: 1.2 }
                 : variant === "insights"
                 ? { y: 28, scale: 0.95, rotation: -1.8, transformOrigin: "50% 100%" }
-                : { y: 24, filter: "blur(2px)" };
+                : { y: 24 };
             gsap.from(targets, {
               ...fromVars,
               duration: 0.7,

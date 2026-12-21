@@ -5,8 +5,14 @@ import { useLang, useT } from "../../lib/i18n";
 import { InsightArticle, insights } from "../../lib/insights";
 import { Arrow, Btn, H } from "../ui";
 
-function ArticleVisual({ idx, accent }: { idx: number; accent: string }) {
-  const motifs = [
+function ArticleVisual({ idx }: { idx: number }) {
+  const images = [
+    "https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/KJXiEfAEuxZaXAyNpveLdY.jpg",
+    "https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/59m8b9MWyyQsm7U9VRkMaQ.jpg",
+    "https://files.manuscdn.com/search-media/310519664128608150/WB6ix3J37KZJoYMnkGZs4p/bEtRoJiJK8d2u8pZd9rvVc.jpg",
+  ];
+  return <img src={images[idx % images.length]} alt="" className="h-28 w-full rounded-xl object-cover" loading="lazy" />;
+  /* const motifs = [
     <svg key="0" viewBox="0 0 280 120" className="h-28 w-full" aria-hidden="true">
       <circle cx="80" cy="60" r="36" fill="none" stroke={accent} strokeWidth="2" strokeDasharray="16 8" className="spin" />
       <circle cx="200" cy="60" r="36" fill="none" stroke={accent} strokeWidth="1.5" strokeOpacity="0.45" />
@@ -27,7 +33,7 @@ function ArticleVisual({ idx, accent }: { idx: number; accent: string }) {
       <path d="M76 60 H114 M166 60 H204" stroke={accent} strokeWidth="2" />
     </svg>,
   ];
-  return motifs[idx % motifs.length];
+  return motifs[idx % motifs.length]; */
 }
 
 export default function InsightsStrip() {
@@ -59,8 +65,8 @@ export default function InsightsStrip() {
               </span>
               <span className="font-mono text-ink/55">{lead.readTime[lang]}</span>
             </div>
-            <div className="my-6 border border-black/8 bg-sage/60 p-4">
-              <ArticleVisual idx={0} accent={lead.accent} />
+            <div className="my-6 overflow-hidden rounded-xl bg-sage/30">
+              <ArticleVisual idx={0} />
             </div>
             <h3 className="display text-2xl leading-tight md:text-4xl">{lead.title[lang]}</h3>
             <p className="mt-4 text-base leading-relaxed text-ink/75">{lead.subtitle[lang]}</p>
@@ -93,8 +99,8 @@ export default function InsightsStrip() {
                   <h3 className="display mt-3 text-xl md:text-2xl">{art.title[lang]}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-ink/75">{art.subtitle[lang]}</p>
                 </div>
-                <div className="border border-black/8 bg-whitepaper p-2">
-                  <ArticleVisual idx={i + 1} accent={art.accent} />
+                <div className="overflow-hidden rounded-xl bg-sage/30">
+                  <ArticleVisual idx={i + 1} />
                 </div>
               </div>
               <div className="mt-5 border-t border-black/10 pt-4">

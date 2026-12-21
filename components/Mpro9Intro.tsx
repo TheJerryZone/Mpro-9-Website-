@@ -272,7 +272,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       glide(leftWord, -1);
       glide(rightWord, 1);
 
-      const target = document.querySelector<HTMLElement>("[data-entrance-pill]")?.getBoundingClientRect();
       const from = pill.getBoundingClientRect();
       const spacer = document.createElement("div");
       spacer.style.cssText = `flex:none;width:${from.width}px;height:${from.height}px`;
@@ -286,30 +285,54 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         margin: "0",
       });
       pill.getAnimations().forEach((animation) => animation.cancel());
-      const MORPH_MS = 1150;
-      animateEl(
-        logoWrap,
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(0.86)", offset: 0.45 },
-          { opacity: 0, transform: "scale(0.86)" },
-        ],
-        { duration: MORPH_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-      if (target) {
+
+      // The logo flies to its place in the nav bar while the blue floods the screen, then the home page fades in.
+      await wait(540);
+      if (cancelled) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mark = document.querySelector('header a[aria-label="MPRO 9 Home"] img')?.getBoundingClientRect();
+      const logoFrom = logoWrap.getBoundingClientRect();
+      logoWrap.getAnimations().forEach((animation) => animation.cancel());
+      Object.assign(logoWrap.style, {
+        position: "fixed",
+        left: `${logoFrom.left}px`,
+        top: `${logoFrom.top}px`,
+        width: `${logoFrom.width}px`,
+        height: `${logoFrom.height}px`,
+        opacity: "1",
+        zIndex: "5",
+      });
+      root.append(logoWrap);
+      const cover = (Math.hypot(vw, vh) / Math.min(from.width, from.height)) * 1.03;
+      const flood = animateEl(pill, [{ transform: "scale(1)" }, { transform: `scale(${cover})` }], {
+        duration: 950,
+        easing: "cubic-bezier(.7, 0, .2, 1)",
+      });
+      if (mark?.height) {
+        // The header mark has transparent padding around the cube; match the artwork, not the box.
+        const k = (mark.height * 0.7625) / (logoFrom.height * 0.948);
+        const dx = mark.left + mark.width * 0.527 - (logoFrom.left + logoFrom.width / 2);
+        const dy = mark.top + mark.height * 0.508 - (logoFrom.top + logoFrom.height / 2);
         await animateEl(
-          pill,
+          logoWrap,
           [
-            { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
-            { left: `${target.left}px`, top: `${target.top}px`, width: `${target.width}px`, height: `${target.height}px` },
+            { transform: "translate3d(0,0,0) scale(1)" },
+            { transform: `translate3d(${dx * 0.12}px,${dy * 0.12 + 14}px,0) scale(1.06)`, offset: 0.22 },
+            { transform: `translate3d(${dx}px,${dy}px,0) scale(${k})` },
           ],
-          { duration: MORPH_MS, easing: "cubic-bezier(.77, 0, .18, 1)" },
+          { duration: 1150, easing: "cubic-bezier(.65, 0, .2, 1)" },
         );
       }
+      await flood;
       if (cancelled) return;
-
+      await wait(180);
+      if (cancelled) return;
+      root.classList.add("is-window");
       callbacks.current.onReveal();
-      await animateEl(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: "ease-out" });
+      animateEl(logoWrap, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 420, easing: "ease-out" });
+      await animateEl(pill, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)" });
+      if (cancelled) return;
       if (!cancelled) callbacks.current.onDone();
     };
 
@@ -356,6 +379,7 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
           </span>
 
           <div ref={pillRef} className="mpro9-intro__pill">
+            <div className="mpro9-intro__fill" aria-hidden="true" />
             <div ref={logoWrapRef} className="mpro9-intro__logo-wrap">
               <img
                 ref={logoRef}

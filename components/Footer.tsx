@@ -1,40 +1,9 @@
 "use client";
-import { useRef } from "react";
 import Link from "next/link";
 import { useLang, useT } from "../lib/i18n";
 import { contact, solutions } from "../lib/content";
 import { routes } from "./Nav";
 import { serviceHref } from "../lib/service-navigation";
-
-function ProminentWordmark() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    el.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
-  return (
-    <div
-      ref={ref}
-      onMouseMove={handleMove}
-      className="footer-wordmark relative mx-auto mt-14 w-full overflow-hidden pt-10 pb-2"
-      dir="ltr"
-      aria-label="MPRO9"
-      tabIndex={0}
-    >
-      <span className="footer-wordmark-base display block select-none whitespace-nowrap text-center text-[clamp(3.6rem,14.5vw,11.5rem)] leading-[0.88] tracking-[-0.03em]" aria-hidden="true">
-        MPRO 9
-      </span>
-      <span className="footer-wordmark-glow display pointer-events-none absolute inset-x-0 bottom-2 block select-none whitespace-nowrap text-center text-[clamp(3.6rem,14.5vw,11.5rem)] leading-[0.88] tracking-[-0.03em]" aria-hidden="true">
-        MPRO 9
-      </span>
-    </div>
-  );
-}
 
 export default function Footer() {
   const { lang } = useLang();
@@ -43,7 +12,7 @@ export default function Footer() {
 
   return (
     <footer className="wrap footer-shell bg-ink text-paper border-t border-white/12 pb-8 pt-16">
-      <div className="footer-grid mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="footer-grid mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2">
         <div className="space-y-6">
           <div>
             <h3 className="text-xs font-bold text-lime">
@@ -55,19 +24,6 @@ export default function Footer() {
                   {l[lang]}
                 </Link>
               ))}
-            </nav>
-          </div>
-          <div>
-            <h3 className="text-xs font-bold text-cyan">
-              {t("Homepage Platforms & Tools", "المنصات والأدوات")}
-            </h3>
-            <nav className="mt-3 flex flex-col items-start gap-2 text-sm" aria-label="Platforms">
-              <Link href="/#technology" className="navlink footer-interactive footer-hover-green text-paper/85 hover:text-cyan">
-                WASTRAQ Platform
-              </Link>
-              <Link href="/#technology" className="navlink footer-interactive footer-hover-orange text-paper/85 hover:text-lime">
-                KARBANTRAQ (Under Development)
-              </Link>
             </nav>
           </div>
         </div>
@@ -129,14 +85,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <ProminentWordmark />
-
       <div className="footer-meta mt-8 flex flex-wrap justify-between gap-4 pt-6 text-xs text-silver/70">
         <p>© 2026 M PRO9 Private Limited. {t("All rights reserved.", "جميع الحقوق محفوظة.")}</p>
         <p className="flex flex-wrap gap-6">
-          <a className="navlink footer-interactive footer-hover-green" href="https://mpro9.com/legal.html#privacy" target="_blank" rel="noopener noreferrer">
+          <Link className="navlink footer-interactive footer-hover-green" href="/privacy-policy">
             {t("Privacy Policy", "سياسة الخصوصية")}
-          </a>
+          </Link>
           <a className="navlink footer-interactive footer-hover-orange" href="https://mpro9.com/legal.html#terms" target="_blank" rel="noopener noreferrer">
             {t("Terms & Conditions", "الشروط والأحكام")}
           </a>

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLang, useT } from "../../lib/i18n";
 import { contact } from "../../lib/content";
@@ -171,7 +172,7 @@ export default function ContactView() {
     send(v, String(new FormData(e.currentTarget).get("website") ?? ""));
   };
 
-  const whatsappUrl = contact.social.find(([n]) => n === "WhatsApp")?.[1] ?? "https://wa.me/916364236007";
+  const whatsappUrl = contact.social.find(([n]) => n === "WhatsApp")?.[1] ?? "https://wa.me/971544204949";
 
   return (
     <>
@@ -352,14 +353,12 @@ export default function ContactView() {
                     "I agree to my data being processed to respond to my enquiry in line with the ",
                     "أوافق على معالجة بياناتي للرد على استفساري وفقاً لـ "
                   )}
-                  <a
-                    href="https://mpro9.com/legal.html#privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href="/privacy-policy"
                     className="font-semibold text-mproblue underline underline-offset-2"
                   >
                     {t("Privacy Policy", "سياسة الخصوصية")}
-                  </a>
+                  </Link>
                   . *
                 </span>
               </label>
