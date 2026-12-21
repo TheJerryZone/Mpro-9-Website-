@@ -31,7 +31,14 @@ export default function WasteToValue({ embedded = false }: { embedded?: boolean 
 
   useEffect(() => {
     const el = rootRef.current;
-    if (!el || embedded || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || embedded) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) {
+      // The entrance is skipped, so the hidden state must never apply if motion is turned back on.
+      const show = () => setSeen(true);
+      reduce.addEventListener('change', show);
+      return () => reduce.removeEventListener('change', show);
+    }
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       ScrollTrigger.create({ trigger: el, start: 'top 72%', once: true, onEnter: () => setSeen(true) });
