@@ -63,42 +63,16 @@ export default function UaeGccSection() {
               </div>
             </div>
 
-            {}
-            <div className="mt-6 rounded-xl border border-white/10 bg-ink/80 p-4" dir="ltr">
-              <svg viewBox="0 0 380 190" className="w-full" aria-hidden="true">
-                {}
-                {[40, 80, 120, 160].map((y) => (
-                  <line key={y} x1="10" y1={y} x2="370" y2={y} stroke="#ffffff" strokeOpacity="0.06" />
-                ))}
-                {[70, 140, 210, 280, 350].map((x) => (
-                  <line key={x} x1={x} y1="10" x2={x} y2="180" stroke="#ffffff" strokeOpacity="0.06" />
-                ))}
-                {}
-                <path
-                  d="M40 34 L120 42 L162 76 L210 88 L266 78 L302 64 L334 86 L310 132 L240 148 L156 154 L76 128 Z"
-                  fill="#0f9f76"
-                  fillOpacity="0.1"
-                  stroke="#08b6d4"
-                  strokeOpacity="0.35"
-                  strokeWidth="1.2"
-                />
-                {}
-                <circle cx="268" cy="84" r="34" fill="#10b981" fillOpacity="0.12" stroke="#10b981" strokeOpacity="0.35" strokeDasharray="3 4" />
-                {}
-                <path d="M268 84 Q205 56 142 74" fill="none" stroke="#22d3ee" strokeWidth="1.2" className="flow" />
-                <path d="M268 84 Q236 102 208 94" fill="none" stroke="#22d3ee" strokeWidth="1.2" className="flow" />
-                <path d="M268 84 Q295 104 316 112" fill="none" stroke="#10b981" strokeWidth="1.2" className="flow" />
-
-                {}
-                <circle cx="268" cy="84" r="6" fill="#10b981" />
-                <circle cx="268" cy="84" r="11" fill="none" stroke="#10b981" strokeWidth="1.2" className="blink" />
-                <text x="268" y="64" textAnchor="middle" fill="#F8FAFC" fontSize="9.5" fontWeight="700">
-                  DUBAI · UAE HQ
-                </text>
-                <text x="142" y="62" textAnchor="middle" fill="#CBD5E1" fontSize="8" fontWeight="600">
-                  GCC CORRIDOR
-                </text>
-              </svg>
+            <div className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-white p-4" dir="ltr">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/e/e0/UAE_Regions_map.png"
+                alt="Map of the United Arab Emirates regions showing Dubai"
+                className="h-auto w-full"
+                loading="lazy"
+              />
+              <p className="mt-3 border-t border-black/10 pt-3 text-center font-mono text-[11px] font-bold uppercase tracking-wider text-ink/70">
+                Dubai · MPRO 9 Global Headquarters
+              </p>
             </div>
           </div>
 

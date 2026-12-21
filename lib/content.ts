@@ -7,9 +7,9 @@ export const LOGO = `${site}/assets/icons/mpro9dubai.jpeg`;
 export const TEAM = `${site}/assets/images/common/about1.webp`;
 
 export const contact = {
-  email: "info@mpro9.com",
+  email: "info@mpro9.ae",
   uae: "+971 54 420 4949",
-  india: ["+91 63642 36007", "+91 90715 09510"],
+  india: ["+971 52 186 4999", "+91 90715 09510"],
   dubai: t(
     "IFZA Business Park, Dubai Digital Park (DDP), P.O. Box 342001, Dubai, UAE",
     "مجمع إيفزا للأعمال، دبي ديجيتال بارك (DDP)، ص.ب 342001، دبي، الإمارات"
@@ -23,7 +23,7 @@ export const contact = {
     ["Instagram", "https://www.instagram.com/mpro9official/"],
     ["X", "https://x.com/m_pro949540"],
     ["Facebook", "https://www.facebook.com/share/17UQA7V8g4/"],
-    ["WhatsApp", "https://wa.me/916364236007"],
+    ["WhatsApp", "https://wa.me/971544204949"],
   ],
 };
 
@@ -317,9 +317,9 @@ export const disciplines: Discipline[] = [
 ];
 
 export const leaders = [
-  ["Dasharath K", "داشاراث ك", t("Founder", "المؤسس"), t("Sets the company’s direction and builds the partnerships behind MPRO 9’s circular economy work.", "يقود توجه الشركة ويبني الشراكات التي تدعم عمل إم برو 9 في الاقتصاد الدائري."), "/images/team/dasharath-k-enhanced.webp"],
+  ["Dasharath K", "داشاراث ك", t("Founder & Director", "المؤسس والمدير"), t("Sets the company’s direction and builds the partnerships behind MPRO 9’s circular economy work.", "يقود توجه الشركة ويبني الشراكات التي تدعم عمل إم برو 9 في الاقتصاد الدائري."), "/images/team/dasharath-k-enhanced.webp"],
   ["Darshan C", "دارشان سي", t("Vice President", "نائب الرئيس"), t("Coordinates growth, partnerships and delivery across MPRO 9 initiatives.", "ينسق النمو والشراكات والتنفيذ عبر مبادرات إم برو 9."), "/images/team/darshan-c-vp-enhanced.webp"],
-  ["Dr Samiullah Khan", "د. سامي الله خان", t("Chief Sustainability Officer", "رئيس الاستدامة"), t("Leads sustainability strategy, climate advisory and measurable environmental value creation.", "يقود استراتيجية الاستدامة والاستشارات المناخية وصناعة القيمة البيئية القابلة للقياس."), "/images/team/dr-samiullah-khan-enhanced.webp"],
+  ["Dr Samiullah Khan", "د. سامي الله خان", t("Chief Sustainability Officer & Director", "رئيس الاستدامة والمدير"), t("Leads sustainability strategy, climate advisory and measurable environmental value creation.", "يقود استراتيجية الاستدامة والاستشارات المناخية وصناعة القيمة البيئية القابلة للقياس."), "/images/team/dr-samiullah-khan-enhanced.webp"],
   ["Nayim A Dalawai", "نايم أ دالاوي", t("Chief Executive Officer", "الرئيس التنفيذي"), t("Leads executive direction and business delivery across MPRO 9.", "يقود التوجه التنفيذي وتنفيذ الأعمال عبر إم برو 9."), "/images/team/nayim-a-dalawai.jpeg"],
   ["Prathamraj P B", "براتامراج بي بي", t("Chief Technology Officer", "الرئيس التنفيذي للتقنية"), t("Leads technology strategy and the development of MPRO 9’s digital and intelligent systems.", "يقود استراتيجية التقنية وتطوير الأنظمة الرقمية والذكية في إم برو 9."), "/images/team/prathamraj-p-b.webp"],
 ] as const;

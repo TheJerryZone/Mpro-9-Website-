@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (recent.length >= 5) return fail("rate_limited", 429);
   hits.set(ip, [...recent, Date.now()]);
 
-  const { SMTP_HOST, SMTP_PORT = "587", SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO = "info@mpro9.com" } = process.env;
+  const { SMTP_HOST, SMTP_PORT = "587", SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO = "info@mpro9.ae" } = process.env;
   if (!SMTP_HOST) return fail("not_configured", 503);
   try {
     await nodemailer.createTransport({ host: SMTP_HOST, port: +SMTP_PORT, secure: SMTP_PORT === "465", auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined })

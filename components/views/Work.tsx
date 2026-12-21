@@ -51,7 +51,7 @@ export default function Work() {
           </div>)}
         </dl>
       </section>
-      <section className="bg-[linear-gradient(125deg,#f7f9fc,#e2eefb_60%,#edf7f2)] py-12 text-[#101d35] md:py-20">
+      <section id="proposed-service" className="scroll-mt-24 bg-[linear-gradient(125deg,#f7f9fc,#e2eef2_60%,#edf7f2)] py-12 text-[#101d35] md:py-20">
         <div className="wrap grid items-center gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-16">
           <div data-reveal-group>
             <p className="flex items-center gap-3 text-sm font-bold"><span className="size-3 rounded-full bg-orange" />{t("Proposed service", "خدمة مقترحة")}</p>
