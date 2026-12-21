@@ -4,6 +4,7 @@ export type The9State = {
   flashX: number;
   flashIntensity: number;
   ambientLevel: number;
+  orbitAngle: number;
   assemble: number;
   lockPulse: number;
   morphToLogo: number;
@@ -26,7 +27,10 @@ export type The9Controller = {
 
 type MechanicalModule = {
   mesh: THREE.Object3D;
-  startPos: THREE.Vector3;
+  orbitRadius: number;
+  orbitPhase: number;
+  orbitY: number;
+  orbitZ: number;
   targetPos: THREE.Vector3;
   startRot: THREE.Euler;
   targetRot: THREE.Euler;
@@ -407,36 +411,34 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
       unit.add(pin);
     }
 
-    const dirX = Math.cos(angle);
-    const dirY = Math.sin(angle);
-    const startOffsetR = i % 2 === 0 ? 1.55 : 0.95;
-    const startZ = (i % 3 - 1) * 0.95 - 0.4;
+    const orbitRadius = i % 2 === 0 ? 2.6 : 1.95;
+    const orbitPhase = angle + i * 0.22;
+    const orbitY = loopCenterY + Math.sin(angle * 2) * 0.85;
+    const orbitZ = ((i % 3) - 1) * 1.15 - 0.3;
 
     const targetPos = new THREE.Vector3(0, loopCenterY, 0);
-    const startPos = new THREE.Vector3(
-      dirX * startOffsetR,
-      loopCenterY + dirY * startOffsetR * 0.72,
-      startZ,
-    );
     const targetRot = new THREE.Euler(0, 0, angle);
     const startRot = new THREE.Euler(
-      (i % 2 === 0 ? 1 : -1) * 0.55,
-      (i % 3 - 1) * 0.65,
-      angle + (i % 2 === 0 ? Math.PI * 0.25 : -Math.PI * 0.25),
+      (i % 2 === 0 ? 1 : -1) * 0.65,
+      (i % 3 - 1) * 0.8,
+      angle + (i % 2 === 0 ? Math.PI * 0.35 : -Math.PI * 0.35),
     );
 
-    unit.position.copy(startPos);
+    unit.position.set(Math.cos(orbitPhase) * orbitRadius, orbitY, Math.sin(orbitPhase) * orbitRadius * 0.55 + orbitZ);
     unit.rotation.copy(startRot);
     assemblyGroup.add(unit);
 
     modules.push({
       mesh: unit,
-      startPos,
+      orbitRadius,
+      orbitPhase,
+      orbitY,
+      orbitZ,
       targetPos,
       startRot,
       targetRot,
-      startScale: 0.88,
-      delay: 0.02 + i * 0.032,
+      startScale: 0.85,
+      delay: 0.02 + i * 0.028,
       span: 0.62,
     });
   }
@@ -480,31 +482,33 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
     unit.add(outer, backing, chromeStrip);
 
     const side = idx % 2 === 0 ? 1 : -1;
-    const startPos = new THREE.Vector3(
-      wp.x + side * (1.8 + idx * 0.14),
-      wp.y - 0.55 + (idx - 3) * 0.28,
-      -0.9 + (idx % 3) * 0.55,
-    );
+    const orbitRadius = 2.45 + idx * 0.16;
+    const orbitPhase = idx * 0.85 + Math.PI * 0.4;
+    const orbitY = wp.y - 0.25 + (idx - 3) * 0.34;
+    const orbitZ = -0.6 + (idx % 3) * 0.75;
     const targetPos = new THREE.Vector3(wp.x, wp.y, 0);
     const startRot = new THREE.Euler(
-      side * 0.42,
-      -side * 0.75,
-      wp.rotZ + side * Math.PI * 0.5,
+      side * 0.55,
+      -side * 0.85,
+      wp.rotZ + side * Math.PI * 0.6,
     );
     const targetRot = new THREE.Euler(0, 0, wp.rotZ);
 
-    unit.position.copy(startPos);
+    unit.position.set(Math.cos(orbitPhase) * orbitRadius, orbitY, Math.sin(orbitPhase) * orbitRadius * 0.55 + orbitZ);
     unit.rotation.copy(startRot);
     assemblyGroup.add(unit);
 
     modules.push({
       mesh: unit,
-      startPos,
+      orbitRadius,
+      orbitPhase,
+      orbitY,
+      orbitZ,
       targetPos,
       startRot,
       targetRot,
-      startScale: 0.9,
-      delay: 0.10 + idx * 0.042,
+      startScale: 0.86,
+      delay: 0.08 + idx * 0.038,
       span: 0.62,
     });
   });
@@ -531,14 +535,15 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
   const state: The9State = {
     flashX: -7.5,
     flashIntensity: 0,
-    ambientLevel: 0.06,
+    ambientLevel: 0.08,
+    orbitAngle: Math.PI * 1.45,
     assemble: 0,
     lockPulse: 0,
     morphToLogo: 0,
     camX: -1.8,
-    camY: -0.65,
-    camZ: isMobile ? 8.2 : 6.4,
-    camRoll: -0.14,
+    camY: -0.55,
+    camZ: isMobile ? 8.6 : 6.8,
+    camRoll: -0.12,
     lookX: 0,
     lookY: -0.1,
     sweepX: -6,
@@ -573,11 +578,19 @@ export function createThe9Scene(canvas: HTMLCanvasElement, isMobile: boolean): T
       const m = modules[i];
       const localT = clamp01((state.assemble - m.delay) / m.span);
       const k = easeInOutQuart(localT);
-      m.mesh.position.lerpVectors(m.startPos, m.targetPos, k);
+      const theta = m.orbitPhase + state.orbitAngle;
+      const orbX = Math.cos(theta) * m.orbitRadius;
+      const orbY = m.orbitY + Math.sin(theta * 0.5) * 0.35;
+      const orbZ = Math.sin(theta) * m.orbitRadius * 0.55 + m.orbitZ;
+      m.mesh.position.set(
+        THREE.MathUtils.lerp(orbX, m.targetPos.x, k),
+        THREE.MathUtils.lerp(orbY, m.targetPos.y, k),
+        THREE.MathUtils.lerp(orbZ, m.targetPos.z, k),
+      );
       m.mesh.rotation.set(
         THREE.MathUtils.lerp(m.startRot.x, m.targetRot.x, k),
-        THREE.MathUtils.lerp(m.startRot.y, m.targetRot.y, k),
-        THREE.MathUtils.lerp(m.startRot.z, m.targetRot.z, k),
+        THREE.MathUtils.lerp(m.startRot.y + state.orbitAngle * 0.45, m.targetRot.y, k),
+        THREE.MathUtils.lerp(m.startRot.z + state.orbitAngle * 0.35, m.targetRot.z, k),
       );
       m.mesh.scale.setScalar(THREE.MathUtils.lerp(m.startScale, 1, k));
     }

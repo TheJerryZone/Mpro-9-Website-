@@ -128,28 +128,14 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
 
     if (controller) {
       const s = controller.state;
-      tl.to(canvas, { opacity: 1, scale: 1, duration: 0.26, ease: "power3.out" }, 0.06)
-        .to(s, { flashX: 6.8, duration: 0.52, ease: "power2.inOut" }, 0.04)
+      // 0.00s - 1.65s: Revolving metallic items orbit and converge into the 3D number 9
+      tl.to(canvas, { opacity: 1, scale: 1, duration: 0.24, ease: "power3.out" }, 0.05)
+        .to(s, { flashX: 6.8, duration: 0.56, ease: "power2.inOut" }, 0.04)
         .to(s, { flashIntensity: 1.7, duration: 0.16, ease: "expo.out" }, 0.04)
-        .to(s, { flashIntensity: 0.35, duration: 0.36, ease: "power2.out" }, 0.20)
-        .to(s, { ambientLevel: 0.44, duration: 0.42, ease: "power2.out" }, 0.08)
-        .to(
-          s,
-          {
-            camX: -0.95,
-            camY: -0.24,
-            camZ: isMobile ? 7.3 : 5.95,
-            camRoll: -0.05,
-            duration: 0.54,
-            ease: "expo.out",
-          },
-          0.05,
-        );
-
-      // =======================================================================
-      // PHASE 2: 0.60s - 1.50s — Mechanical Transformation -> 3D Number 9
-      // =======================================================================
-      tl.to(s, { assemble: 1, duration: 0.82, ease: "power3.inOut" }, 0.60)
+        .to(s, { flashIntensity: 0.38, duration: 0.4, ease: "power2.out" }, 0.20)
+        .to(s, { ambientLevel: 0.46, duration: 0.42, ease: "power2.out" }, 0.08)
+        .to(s, { orbitAngle: 0, duration: 1.48, ease: "power3.out" }, 0.06)
+        .to(s, { assemble: 1, duration: 1.24, ease: "power3.inOut" }, 0.30)
         .to(
           s,
           {
@@ -159,68 +145,41 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
             camRoll: 0,
             lookX: 0,
             lookY: -0.1,
-            duration: 0.84,
-            ease: "power4.inOut",
+            duration: 1.46,
+            ease: "power3.inOut",
           },
-          0.60,
+          0.08,
         )
-        .to(s, { sweepX: 6.4, duration: 0.8, ease: "power2.inOut" }, 0.68)
-        .to(s, { lockPulse: 1, amberPulse: 1, duration: 0.1, ease: "expo.out" }, 1.34)
-        .to(s, { lockPulse: 0.18, amberPulse: 0.22, duration: 0.14, ease: "power2.out" }, 1.44)
-        .to(s, { camZ: isMobile ? 6.22 : 5.14, duration: 0.08, ease: "power2.out" }, 1.36)
-        .to(s, { camZ: isMobile ? 6.4 : 5.32, duration: 0.1, ease: "power2.inOut" }, 1.44);
-
-      // =======================================================================
-      // PHASE 3: 1.50s - 2.30s — 3D 9 -> Official MPRO 9 Logo
-      // =======================================================================
-      tl.to(s, { morphToLogo: 1, duration: 0.32, ease: "power3.in" }, 1.48)
-        .to(canvas, { opacity: 0, scale: 0.9, duration: 0.22, ease: "power3.in" }, 1.48);
+        .to(s, { sweepX: 6.4, duration: 0.9, ease: "power2.inOut" }, 0.68)
+        .to(s, { lockPulse: 1, amberPulse: 1, duration: 0.12, ease: "expo.out" }, 1.48)
+        .to(s, { lockPulse: 0.18, amberPulse: 0.22, duration: 0.16, ease: "power2.out" }, 1.60)
+        .to(s, { camZ: isMobile ? 6.22 : 5.14, duration: 0.08, ease: "power2.out" }, 1.50)
+        .to(s, { camZ: isMobile ? 6.4 : 5.32, duration: 0.1, ease: "power2.inOut" }, 1.58)
+        // 1.68s - 2.02s: 3D 9 transforms into official MPRO 9 logo
+        .to(s, { morphToLogo: 1, duration: 0.34, ease: "power3.in" }, 1.68)
+        .to(canvas, { opacity: 0, scale: 0.9, duration: 0.24, ease: "power3.in" }, 1.70);
     } else {
-      // High-craft 3D-perspective multi-segment metallic fallback (instant <1ms startup)
+      // High-craft 3D-perspective revolving metallic assembly (instant <1ms startup)
       fallbackStage.style.display = "grid";
       const gantry = fallbackStage.querySelectorAll<SVGElement>("[data-gantry]");
       const segs = fallbackStage.querySelectorAll<SVGElement>("[data-seg]");
       const optical = fallbackStage.querySelector<SVGElement>("[data-optical]");
 
       gsap.set(fallbackStage, { opacity: 0 });
-      gsap.set(fallbackSculpt, { rotateY: -28, rotateX: 14, rotateZ: -6, scale: 1.18 });
+      gsap.set(fallbackSculpt, { rotateY: -34, rotateX: 16, rotateZ: -210, scale: 1.24 });
       gsap.set(gantry, { opacity: 0.85, scale: 1 });
       segs.forEach((seg, idx) => {
-        const dx = (idx % 2 === 0 ? -1 : 1) * (58 + (idx % 3) * 26);
-        const dy = ((idx % 4) - 1.5) * 44;
-        const rot = (idx % 2 === 0 ? -1 : 1) * (22 + idx * 7);
-        gsap.set(seg, { x: dx, y: dy, rotation: rot, transformOrigin: "50% 50%", opacity: 0.9 });
+        const theta = (idx / segs.length) * Math.PI * 2;
+        const radius = 92 + (idx % 3) * 28;
+        const dx = Math.cos(theta) * radius;
+        const dy = Math.sin(theta) * radius;
+        const rot = (idx % 2 === 0 ? -1 : 1) * (48 + idx * 11);
+        gsap.set(seg, { x: dx, y: dy, rotation: rot, transformOrigin: "50% 50%", opacity: 0.95 });
       });
-      if (optical) gsap.set(optical, { opacity: 0.2, scale: 0.7, transformOrigin: "50% 50%" });
+      if (optical) gsap.set(optical, { opacity: 0.2, scale: 0.65, transformOrigin: "50% 50%" });
 
-      // 0.06s - 0.60s: Reveal metallic industrial structure
-      tl.to(fallbackStage, { opacity: 1, duration: 0.22, ease: "power3.out" }, 0.06)
-        .to(fallbackSculpt, { rotateY: -14, rotateX: 7, rotateZ: -2, scale: 1.06, duration: 0.5, ease: "expo.out" }, 0.06)
-        // 0.60s - 1.48s: Mechanical convergence into 3D number 9
-        .to(
-          segs,
-          {
-            x: 0,
-            y: 0,
-            rotation: 0,
-            opacity: 1,
-            duration: 0.78,
-            stagger: 0.03,
-            ease: "power4.inOut",
-          },
-          0.60,
-        )
-        .to(
-          gantry,
-          {
-            opacity: 0,
-            scale: 1.45,
-            transformOrigin: "50% 50%",
-            duration: 0.58,
-            ease: "power3.in",
-          },
-          0.72,
-        )
+      // 0.05s - 1.56s: Metallic items revolve around center and converge cleanly into the 3D 9
+      tl.to(fallbackStage, { opacity: 1, duration: 0.22, ease: "power3.out" }, 0.05)
         .to(
           fallbackSculpt,
           {
@@ -228,29 +187,53 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
             rotateX: 0,
             rotateZ: 0,
             scale: 1,
-            duration: 0.84,
-            ease: "power4.inOut",
+            duration: 1.48,
+            ease: "power3.out",
           },
-          0.60,
+          0.06,
+        )
+        .to(
+          segs,
+          {
+            x: 0,
+            y: 0,
+            rotation: 0,
+            opacity: 1,
+            duration: 1.18,
+            stagger: 0.035,
+            ease: "power3.inOut",
+          },
+          0.32,
+        )
+        .to(
+          gantry,
+          {
+            opacity: 0,
+            scale: 1.5,
+            transformOrigin: "50% 50%",
+            duration: 0.68,
+            ease: "power3.in",
+          },
+          0.76,
         );
 
       if (optical) {
-        tl.to(optical, { opacity: 1, scale: 1, duration: 0.42, ease: "expo.out" }, 0.96);
+        tl.to(optical, { opacity: 1, scale: 1, duration: 0.46, ease: "expo.out" }, 1.05);
       }
 
-      // 1.36s lock punch + 1.48s morph out
-      tl.to(fallbackSculpt, { scale: 1.05, duration: 0.08, ease: "power2.out" }, 1.36)
-        .to(fallbackSculpt, { scale: 1, duration: 0.08, ease: "power2.inOut" }, 1.44)
+      // 1.52s lock punch -> 1.68s morph into MPRO 9 logo
+      tl.to(fallbackSculpt, { scale: 1.05, duration: 0.08, ease: "power2.out" }, 1.50)
+        .to(fallbackSculpt, { scale: 1, duration: 0.08, ease: "power2.inOut" }, 1.58)
         .to(
           fallbackSculpt,
-          { rotateY: 42, scale: 0.78, opacity: 0, duration: 0.24, ease: "power3.in" },
-          1.48,
+          { rotateY: 42, scale: 0.78, opacity: 0, duration: 0.26, ease: "power3.in" },
+          1.68,
         )
-        .to(fallbackStage, { opacity: 0, duration: 0.22, ease: "power2.in" }, 1.50);
+        .to(fallbackStage, { opacity: 0, duration: 0.22, ease: "power2.in" }, 1.72);
     }
 
     // =========================================================================
-    // PHASE 3 (cont.): 1.50s - 2.30s — Free-Floating Official MPRO 9 Logo + Silhouette Sweep
+    // PHASE 3: 1.68s - 4.80s — Free-Floating Official MPRO 9 Logo + ~2.5s Hold
     // =========================================================================
     const sheenDriver = { pos: -0.45 };
     const updateWordmarkSheen = () => {
@@ -261,69 +244,82 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
     };
     updateWordmarkSheen();
 
-    tl.to(seamFlash, { opacity: 0.92, scaleY: 1.08, scaleX: 1, duration: 0.12, ease: "expo.out" }, 1.50)
-      .to(seamFlash, { opacity: 0, scaleY: 1.4, scaleX: 0.2, duration: 0.18, ease: "power2.in" }, 1.62)
+    tl.to(seamFlash, { opacity: 0.92, scaleY: 1.08, scaleX: 1, duration: 0.12, ease: "expo.out" }, 1.68)
+      .to(seamFlash, { opacity: 0, scaleY: 1.4, scaleX: 0.2, duration: 0.18, ease: "power2.in" }, 1.80)
       .to(
         logoStage,
         {
           opacity: 1,
           scale: 1,
           filter: "blur(0px)",
-          duration: 0.28,
+          duration: 0.34,
           ease: "expo.out",
         },
-        1.64,
+        1.82,
       )
-      // Silhouette-masked metallic light sweep on the emblem PNG (no box!)
-      .to(emblemSheen, { opacity: 0.95, duration: 0.06, ease: "none" }, 1.76)
-      .to(emblemSheen, { xPercent: 165, duration: 0.34, ease: "power2.inOut" }, 1.76)
-      .to(emblemSheen, { opacity: 0, duration: 0.06, ease: "none" }, 2.06)
-      // Vector-clipped metallic light sweep across MPRO 9 letterforms (no box!)
-      .to(wordmarkSheenGroup, { opacity: 1, duration: 0.05, ease: "none" }, 1.84)
+      // Primary silhouette-masked metallic light sweep on emblem & wordmark (no box!)
+      .to(emblemSheen, { opacity: 0.95, duration: 0.06, ease: "none" }, 1.98)
+      .to(emblemSheen, { xPercent: 165, duration: 0.38, ease: "power2.inOut" }, 1.98)
+      .to(emblemSheen, { opacity: 0, duration: 0.06, ease: "none" }, 2.32)
+      .to(wordmarkSheenGroup, { opacity: 1, duration: 0.06, ease: "none" }, 2.06)
       .to(
         sheenDriver,
         {
           pos: 1.45,
-          duration: 0.44,
+          duration: 0.52,
           ease: "power2.inOut",
           onUpdate: updateWordmarkSheen,
         },
-        1.84,
+        2.06,
       )
-      .to(wordmarkSheenGroup, { opacity: 0, duration: 0.08, ease: "none" }, 2.22);
+      .to(wordmarkSheenGroup, { opacity: 0, duration: 0.1, ease: "none" }, 2.52)
+      // Subtle ambient metallic gleam mid-hold so MPRO 9 feels alive during the 2.5s showcase
+      .set(sheenDriver, { pos: -0.45 }, 3.45)
+      .to(wordmarkSheenGroup, { opacity: 0.55, duration: 0.08, ease: "none" }, 3.48)
+      .to(
+        sheenDriver,
+        {
+          pos: 1.45,
+          duration: 0.68,
+          ease: "power1.inOut",
+          onUpdate: updateWordmarkSheen,
+        },
+        3.48,
+      )
+      .to(wordmarkSheenGroup, { opacity: 0, duration: 0.12, ease: "none" }, 4.08);
 
     // =========================================================================
-    // PHASE 4: 2.25s - 2.75s — Scale Forward & Seamless Transition to Hero
+    // PHASE 4: 4.75s - 5.35s — Scale Forward & Seamless Transition to Hero
     // =========================================================================
-    tl.call(triggerReveal, undefined, 2.25)
+    tl.call(triggerReveal, undefined, 4.75)
       .to(
         logoStage,
         {
           scale: 2.45,
           opacity: 0,
           filter: "blur(5px)",
-          duration: 0.48,
+          duration: 0.56,
           ease: "power3.in",
         },
-        2.25,
+        4.75,
       )
       .to(
         backdrop,
         {
           opacity: 0,
-          duration: 0.44,
+          duration: 0.5,
           ease: "power2.inOut",
         },
-        2.30,
+        4.82,
       );
 
-    // Start timeline on the first clean frame so 0.00s-0.60s never skips
+    // Start timeline on the first clean frame so the orbital revolution never skips
     const startRaf = window.requestAnimationFrame(() => {
       if (!disposed) tl.play(0);
     });
 
-    // Strict 2.9s safety cap so total navigation-to-hero stays under 3.0s
-    const watchdog = window.setTimeout(triggerDone, 2900);
+    // Safety cap so users are never stuck if rAF is throttled
+    const watchdog = window.setTimeout(triggerDone, 5800);
 
     return () => {
       disposed = true;
