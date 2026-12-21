@@ -55,9 +55,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Blur reveals dominate scroll cost on the long home page, so they are skipped there only.
+    const blur = (px: number) => (path === "/" ? {} : { filter: `blur(${px}px)` });
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".reveal").filter(el => !el.closest("[data-reveal-group], [data-choreo]")).forEach((el) =>
-        gsap.from(el, { y: 24, opacity: 0, duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
+        gsap.from(el, { y: 24, opacity: 0, ...blur(6), duration: 0.7, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: el, start: "top 92%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach(group => {
         const targets = Array.from(group.children).filter(el => el instanceof HTMLElement);
         const rows = group.dataset.revealGroup === "rows";
@@ -73,16 +75,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         if (mode === "unfold") gsap.set(el, { clipPath: "inset(0 0 0% 0)" });
         const fromVars: gsap.TweenVars =
           mode === "left"
-            ? { x: -56, opacity: 0 }
+            ? { x: -56, opacity: 0, ...blur(6) }
             : mode === "right"
-            ? { x: 56, opacity: 0 }
+            ? { x: 56, opacity: 0, ...blur(6) }
             : mode === "depth"
-            ? { scale: 0.9, opacity: 0 }
+            ? { scale: 0.9, opacity: 0, ...blur(10) }
             : mode === "unfold"
             ? { clipPath: "inset(0 0 100% 0)", opacity: 0.4 }
             : mode === "rotate"
-            ? { y: 34, rotation: -3, scale: 0.96, opacity: 0 }
-            : { y: 36, opacity: 0 };
+            ? { y: 34, rotation: -3, scale: 0.96, opacity: 0, ...blur(6) }
+            : { y: 36, opacity: 0, ...blur(8) };
         gsap.from(el, {
           ...fromVars,
           duration: 0.85,
@@ -128,10 +130,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         }
       } else if (path !== "/about") {
         const aboutPresets: gsap.TweenVars[] = [
-          { x: -56, y: 0, rotation: -3, scale: 0.96 },
-          { x: 56, y: 0, rotation: 3, scale: 0.96 },
-          { x: 0, y: 24, rotation: 0, scale: 0.9 },
-          { x: 0, y: 40, rotation: -2, scale: 0.95 },
+          { x: -56, y: 0, rotation: -3, scale: 0.96, filter: "blur(6px)" },
+          { x: 56, y: 0, rotation: 3, scale: 0.96, filter: "blur(6px)" },
+          { x: 0, y: 24, rotation: 0, scale: 0.9, filter: "blur(8px)" },
+          { x: 0, y: 40, rotation: -2, scale: 0.95, filter: "blur(6px)" },
         ];
         const mainSections = gsap.utils.toArray<HTMLElement>("main section");
         mainSections.forEach((section, index) => {
