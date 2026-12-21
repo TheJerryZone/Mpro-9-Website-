@@ -1,323 +1,228 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { createThe9Scene, type The9Controller } from "./entrance/the9Scene";
 
-export const PAPER_STROKES = [
-  "M -80 860 C 240 760, 420 580, 740 480 S 1220 260, 1560 80",
-  "M -60 790 C 280 710, 480 510, 810 410 S 1260 190, 1580 30",
-  "M -100 940 C 190 830, 390 670, 690 560 S 1180 340, 1540 160",
-  "M 40 990 C 310 850, 520 690, 840 570 S 1290 360, 1600 190",
-  "M -90 680 C 210 610, 430 440, 760 340 S 1210 140, 1520 -40",
-  "M -40 590 C 260 520, 470 360, 790 260 S 1240 80, 1550 -80",
-  "M 140 1020 C 420 880, 630 720, 940 600 S 1340 400, 1620 240",
-  "M 280 1040 C 540 900, 750 740, 1040 620 S 1390 440, 1640 290",
-  "M -120 480 C 170 420, 390 270, 710 180 S 1140 20, 1460 -120",
-  "M 420 1050 C 680 920, 880 770, 1150 650 S 1440 490, 1660 350",
-  "M -70 360 C 200 310, 410 180, 720 100 S 1120 -30, 1410 -140",
-  "M 560 1060 C 810 940, 990 800, 1240 680 S 1490 540, 1680 410",
-  "M -50 730 C 250 640, 460 470, 780 370 S 1230 170, 1550 -10",
-  "M 90 1000 C 370 860, 580 700, 890 580 S 1310 380, 1610 210",
-  "M -110 890 C 180 790, 380 620, 680 510 S 1150 290, 1500 110",
-];
+type Mpro9IntroProps = {
+  onReveal: () => void;
+  onDone: () => void;
+};
 
-function wait(ms: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-}
-
-function animateEl(
-  element: Element,
-  frames: Keyframe[] | PropertyIndexedKeyframes,
-  options: KeyframeAnimationOptions,
-) {
-  const animation = element.animate(frames, { ...options, fill: "forwards" });
-  const duration = typeof options.duration === "number" ? options.duration : 1000;
-  const delay = typeof options.delay === "number" ? options.delay : 0;
-  return Promise.race([
-    animation.finished.catch(() => animation),
-    wait(duration + delay + 150),
-  ]);
-}
-
-export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
+export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
   const callbacks = useRef({ onReveal, onDone });
   callbacks.current = { onReveal, onDone };
+
   const rootRef = useRef<HTMLDivElement>(null);
-  const paperRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const leftWordRef = useRef<HTMLSpanElement>(null);
-  const rightWordRef = useRef<HTMLSpanElement>(null);
-  const pillRef = useRef<HTMLDivElement>(null);
-  const hairlineRef = useRef<HTMLDivElement>(null);
-  const logoWrapRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLImageElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const flashBeamRef = useRef<HTMLDivElement>(null);
+  const flashGlowRef = useRef<HTMLDivElement>(null);
+  const seamFlashRef = useRef<HTMLDivElement>(null);
+  const fallbackNineRef = useRef<HTMLDivElement>(null);
+  const logoStageRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+  const [webglFallback, setWebglFallback] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+    const root = rootRef.current;
+    const backdrop = backdropRef.current;
+    const canvas = canvasRef.current;
+    const flashBeam = flashBeamRef.current;
+    const flashGlow = flashGlowRef.current;
+    const seamFlash = seamFlashRef.current;
+    const logoStage = logoStageRef.current;
+    const sheen = sheenRef.current;
 
-    const run = async () => {
-      const root = rootRef.current;
-      const paper = paperRef.current;
-      const row = rowRef.current;
-      const leftWord = leftWordRef.current;
-      const rightWord = rightWordRef.current;
-      const pill = pillRef.current;
-      const hairline = hairlineRef.current;
-      const logoWrap = logoWrapRef.current;
-      const logo = logoRef.current;
+    if (!root || !backdrop || !canvas || !flashBeam || !flashGlow || !seamFlash || !logoStage || !sheen) {
+      return;
+    }
 
-      if (
-        !root ||
-        !paper ||
-        !row ||
-        !leftWord ||
-        !rightWord ||
-        !pill ||
-        !hairline ||
-        !logoWrap ||
-        !logo
-      ) {
-        return;
-      }
-
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce) {
-        callbacks.current.onReveal();
-        callbacks.current.onDone();
-        return;
-      }
-
-      const characters = [leftWord, rightWord].flatMap((word, index) => {
-        const spans = Array.from(index ? "9" : "MPRO", (character) => {
-          const span = document.createElement("span");
-          span.className = "mpro9-intro__ch";
-          span.textContent = character;
-          return span;
-        });
-        word.replaceChildren(...spans);
-        return spans;
-      });
-      await wait(260);
-      for (const [index, span] of characters.entries()) {
-        if (cancelled) return;
-        characters[index - 1]?.classList.remove("is-caret");
-        span.classList.add("is-on", "is-caret");
-        await wait(index === 3 ? 340 : 150 + Math.random() * 70);
-      }
-      await wait(420);
-      characters.at(-1)?.classList.remove("is-caret");
-      if (cancelled) return;
-
-      const isMobile = window.innerWidth <= 720;
-      const fs = parseFloat(getComputedStyle(root).getPropertyValue("--fs")) || 140;
-
-      const REVEAL_MS = 2200;
-
-      animateEl(
-        paper,
-        [
-          { opacity: 0, offset: 0 },
-          { opacity: 0, offset: 0.45 },
-          { opacity: 1, offset: 0.78 },
-          { opacity: 1, offset: 1 },
-        ],
-        { duration: REVEAL_MS, easing: "linear" },
-      );
-
-      animateEl(
-        row,
-        [
-          { gap: "0.012em", offset: 0 },
-          { gap: "0.012em", offset: 0.14 },
-          { gap: "0.055em", offset: 0.58 },
-          { gap: "0.085em", offset: 1 },
-        ],
-        { duration: REVEAL_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-
-      animateEl(
-        hairline,
-        [
-          { opacity: 1, offset: 0 },
-          { opacity: 1, offset: 0.14 },
-          { opacity: 0, offset: 0.3 },
-          { opacity: 0, offset: 1 },
-        ],
-        { duration: REVEAL_MS, easing: "linear" },
-      );
-
-      animateEl(
-        logoWrap,
-        [
-          { opacity: 0, transform: "scale(0.78)", offset: 0 },
-          { opacity: 0, transform: "scale(0.78)", offset: 0.16 },
-          { opacity: 1, transform: "scale(0.95)", offset: 0.58 },
-          { opacity: 1, transform: "scale(1)", offset: 1 },
-        ],
-        { duration: REVEAL_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-
-      if (isMobile) {
-        const finalWidth = Math.min(window.innerWidth - 40, fs * 2.9);
-        const finalHeight = finalWidth / 1.75;
-        await animateEl(
-          pill,
-          [
-            {
-              width: `${finalWidth}px`,
-              height: "1.5px",
-              clipPath: "inset(0 50%)",
-              borderRadius: "999px",
-              offset: 0,
-            },
-            {
-              width: `${finalWidth}px`,
-              height: "1.5px",
-              clipPath: "inset(0 0%)",
-              borderRadius: "999px",
-              offset: 0.14,
-              easing: "cubic-bezier(.5, 0, .3, 1)",
-            },
-            {
-              width: `${finalWidth}px`,
-              height: `${finalHeight * 0.14}px`,
-              clipPath: "inset(0 0%)",
-              borderRadius: "999px",
-              offset: 0.3,
-              easing: "cubic-bezier(.45, 0, .3, 1)",
-            },
-            {
-              width: `${finalWidth}px`,
-              height: `${finalHeight * 0.65}px`,
-              clipPath: "inset(0 0%)",
-              borderRadius: "999px",
-              offset: 0.58,
-              easing: "cubic-bezier(.4, 0, .2, 1)",
-            },
-            {
-              width: `${finalWidth}px`,
-              height: `${finalHeight}px`,
-              clipPath: "inset(0 0%)",
-              borderRadius: "999px",
-              offset: 1,
-            },
-          ],
-          { duration: REVEAL_MS, easing: "linear" },
-        );
-      } else {
-        const pillHeight = 1.75 * fs;
-        const stadiumWidth = 3.15 * fs;
-        await animateEl(
-          pill,
-          [
-            {
-              width: `${0.014 * fs}px`,
-              height: `${pillHeight}px`,
-              clipPath: "inset(50% 0)",
-              borderRadius: "999px",
-              offset: 0,
-            },
-            {
-              width: `${0.014 * fs}px`,
-              height: `${pillHeight}px`,
-              clipPath: "inset(0% 0)",
-              borderRadius: "999px",
-              offset: 0.14,
-              easing: "cubic-bezier(.5, 0, .3, 1)",
-            },
-            {
-              width: `${0.16 * fs}px`,
-              height: `${pillHeight}px`,
-              clipPath: "inset(0% 0)",
-              borderRadius: "999px",
-              offset: 0.3,
-              easing: "cubic-bezier(.45, 0, .3, 1)",
-            },
-            {
-              width: `${pillHeight}px`,
-              height: `${pillHeight}px`,
-              clipPath: "inset(0% 0)",
-              borderRadius: "999px",
-              offset: 0.58,
-              easing: "cubic-bezier(.4, 0, .2, 1)",
-            },
-            {
-              width: `${stadiumWidth}px`,
-              height: `${pillHeight}px`,
-              clipPath: "inset(0% 0)",
-              borderRadius: "999px",
-              offset: 1,
-            },
-          ],
-          { duration: REVEAL_MS, easing: "linear" },
-        );
-      }
-      if (cancelled) return;
-
-      await wait(320);
-      if (cancelled) return;
-
-      const glide = (el: HTMLElement, dir: 1 | -1) =>
-        animateEl(
-          el,
-          [
-            { opacity: 1, transform: "translate3d(0,0,0)", filter: "blur(0px)" },
-            {
-              opacity: 0,
-              transform: isMobile ? `translate3d(0,${dir * 28}px,0)` : `translate3d(${dir * 48}px,0,0)`,
-              filter: "blur(6px)",
-            },
-          ],
-          { duration: 520, easing: "cubic-bezier(.4, 0, .2, 1)" },
-        );
-      glide(leftWord, -1);
-      glide(rightWord, 1);
-
-      const target = document.querySelector<HTMLElement>("[data-entrance-pill]")?.getBoundingClientRect();
-      const from = pill.getBoundingClientRect();
-      const spacer = document.createElement("div");
-      spacer.style.cssText = `flex:none;width:${from.width}px;height:${from.height}px`;
-      pill.before(spacer);
-      Object.assign(pill.style, {
-        position: "fixed",
-        left: `${from.left}px`,
-        top: `${from.top}px`,
-        width: `${from.width}px`,
-        height: `${from.height}px`,
-        margin: "0",
-      });
-      pill.getAnimations().forEach((animation) => animation.cancel());
-      const MORPH_MS = 1150;
-      animateEl(
-        logoWrap,
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(0.86)", offset: 0.45 },
-          { opacity: 0, transform: "scale(0.86)" },
-        ],
-        { duration: MORPH_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
-      );
-      if (target) {
-        await animateEl(
-          pill,
-          [
-            { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
-            { left: `${target.left}px`, top: `${target.top}px`, width: `${target.width}px`, height: `${target.height}px` },
-          ],
-          { duration: MORPH_MS, easing: "cubic-bezier(.77, 0, .18, 1)" },
-        );
-      }
-      if (cancelled) return;
-
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       callbacks.current.onReveal();
-      await animateEl(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: "ease-out" });
-      if (!cancelled) callbacks.current.onDone();
+      callbacks.current.onDone();
+      return;
+    }
+
+    let disposed = false;
+    let revealed = false;
+    let finished = false;
+    let rafId = 0;
+    let controller: The9Controller | null = null;
+
+    const triggerReveal = () => {
+      if (revealed || disposed) return;
+      revealed = true;
+      callbacks.current.onReveal();
     };
 
-    const startFrame = window.requestAnimationFrame(() => void run());
+    const triggerDone = () => {
+      if (finished || disposed) return;
+      finished = true;
+      triggerReveal();
+      callbacks.current.onDone();
+    };
+
+    const isMobile = window.innerWidth < 768;
+    try {
+      controller = createThe9Scene(canvas, isMobile);
+    } catch {
+      setWebglFallback(true);
+    }
+
+    const onResize = () => controller?.resize();
+    window.addEventListener("resize", onResize);
+
+    if (controller) {
+      const renderLoop = () => {
+        if (disposed || !controller) return;
+        controller.renderFrame();
+        rafId = window.requestAnimationFrame(renderLoop);
+      };
+      controller.renderFrame();
+      rafId = window.requestAnimationFrame(renderLoop);
+    }
+
+    const tl = gsap.timeline({
+      paused: true,
+      defaults: { overwrite: "auto" },
+      onComplete: triggerDone,
+    });
+
+    // Initial states
+    gsap.set(backdrop, { opacity: 1 });
+    gsap.set(canvas, { opacity: 0, scale: 1.03 });
+    gsap.set(flashBeam, { opacity: 0, scaleX: 0.04, scaleY: 1, xPercent: -35 });
+    gsap.set(flashGlow, { opacity: 0, xPercent: -55 });
+    gsap.set(seamFlash, { opacity: 0, scaleY: 0.15, scaleX: 0.5 });
+    gsap.set(logoStage, { opacity: 0, scale: 0.84, filter: "blur(8px)" });
+    gsap.set(sheen, { xPercent: -145, opacity: 0 });
+
+    // =========================================================================
+    // PHASE 1: 0.00s - 0.60s — Blackout -> Electric-Blue Flash -> Metallic Structure
+    // =========================================================================
+    tl.to(flashBeam, { opacity: 1, scaleX: 1.25, xPercent: 8, duration: 0.18, ease: "expo.out" }, 0.03)
+      .to(flashBeam, { opacity: 0, scaleY: 0.25, xPercent: 45, duration: 0.24, ease: "power2.in" }, 0.18)
+      .to(flashGlow, { opacity: 0.92, xPercent: 0, duration: 0.22, ease: "power3.out" }, 0.05)
+      .to(flashGlow, { opacity: 0.16, xPercent: 35, duration: 0.34, ease: "power2.out" }, 0.26)
+      .to(canvas, { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" }, 0.06);
+
+    if (controller) {
+      const s = controller.state;
+      // 0.00s - 0.60s: Electric-blue light sweeps across industrial structure
+      tl.to(s, { flashX: 6.8, duration: 0.54, ease: "power2.inOut" }, 0.04)
+        .to(s, { flashIntensity: 1.65, duration: 0.16, ease: "expo.out" }, 0.04)
+        .to(s, { flashIntensity: 0.35, duration: 0.38, ease: "power2.out" }, 0.20)
+        .to(s, { ambientLevel: 0.42, duration: 0.44, ease: "power2.out" }, 0.08)
+        .to(
+          s,
+          {
+            camX: -0.95,
+            camY: -0.24,
+            camZ: isMobile ? 7.3 : 5.95,
+            camRoll: -0.05,
+            duration: 0.55,
+            ease: "expo.out",
+          },
+          0.05,
+        );
+
+      // =======================================================================
+      // PHASE 2: 0.60s - 1.50s — Mechanical Transformation -> 3D Number 9
+      // =======================================================================
+      tl.to(s, { assemble: 1, duration: 0.84, ease: "power3.inOut" }, 0.60)
+        .to(
+          s,
+          {
+            camX: 0,
+            camY: -0.1,
+            camZ: isMobile ? 6.45 : 5.35,
+            camRoll: 0,
+            lookX: 0,
+            lookY: -0.1,
+            duration: 0.86,
+            ease: "power4.inOut",
+          },
+          0.60,
+        )
+        .to(s, { sweepX: 6.4, duration: 0.82, ease: "power2.inOut" }, 0.68)
+        .to(s, { lockPulse: 1, amberPulse: 1, duration: 0.11, ease: "expo.out" }, 1.34)
+        .to(s, { lockPulse: 0.18, amberPulse: 0.22, duration: 0.16, ease: "power2.out" }, 1.44)
+        .to(s, { camZ: isMobile ? 6.22 : 5.14, duration: 0.08, ease: "power2.out" }, 1.36)
+        .to(s, { camZ: isMobile ? 6.4 : 5.32, duration: 0.10, ease: "power2.inOut" }, 1.44);
+
+      // =======================================================================
+      // PHASE 3: 1.50s - 2.30s — 3D 9 -> Official MPRO 9 Logo + Metallic Sweep
+      // =======================================================================
+      tl.to(s, { morphToLogo: 1, duration: 0.36, ease: "power3.in" }, 1.50);
+    } else if (fallbackNineRef.current) {
+      // Crisp metallic 2D/3D fallback when WebGL is unavailable
+      gsap.set(fallbackNineRef.current, { opacity: 0, scale: 1.32, rotation: -12 });
+      tl.to(fallbackNineRef.current, { opacity: 1, scale: 1, rotation: 0, duration: 0.78, ease: "power4.out" }, 0.56)
+        .to(fallbackNineRef.current, { opacity: 0, scale: 0.76, duration: 0.3, ease: "power3.in" }, 1.50);
+    }
+
+    // Handoff seam flash + Official MPRO 9 Logo reveal (1.50s - 2.30s)
+    tl.to(canvas, { opacity: 0, scale: 0.9, duration: 0.22, ease: "power3.in" }, 1.48)
+      .to(seamFlash, { opacity: 0.95, scaleY: 1.1, scaleX: 1, duration: 0.12, ease: "expo.out" }, 1.50)
+      .to(seamFlash, { opacity: 0, scaleY: 1.45, scaleX: 0.25, duration: 0.2, ease: "power2.in" }, 1.62)
+      .to(
+        logoStage,
+        {
+          opacity: 1,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 0.3,
+          ease: "expo.out",
+        },
+        1.64,
+      )
+      // Premium metallic light sweep across the official MPRO 9 logo
+      .to(sheen, { opacity: 1, duration: 0.06, ease: "none" }, 1.80)
+      .to(sheen, { xPercent: 165, duration: 0.48, ease: "power2.inOut" }, 1.80)
+      .to(sheen, { opacity: 0, duration: 0.08, ease: "none" }, 2.22);
+
+    // =========================================================================
+    // PHASE 4: 2.30s - 2.95s — Scale Forward & Seamless Transition to Hero
+    // =========================================================================
+    tl.call(triggerReveal, undefined, 2.30)
+      .to(
+        logoStage,
+        {
+          scale: 2.45,
+          opacity: 0,
+          filter: "blur(6px)",
+          duration: 0.62,
+          ease: "power3.in",
+        },
+        2.30,
+      )
+      .to(
+        backdrop,
+        {
+          opacity: 0,
+          duration: 0.56,
+          ease: "power2.inOut",
+        },
+        2.36,
+      );
+
+    // Start timeline on the first clean post-compile frame so 0.00s-0.60s never skips
+    const startRaf = window.requestAnimationFrame(() => {
+      if (!disposed) tl.play(0);
+    });
+
+    // Hard safety cap so users are never delayed even if rAF is throttled
+    const watchdog = window.setTimeout(triggerDone, 3300);
+
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(startFrame);
-      rootRef.current?.getAnimations().forEach((animation) => animation.cancel());
+      disposed = true;
+      window.clearTimeout(watchdog);
+      window.cancelAnimationFrame(startRaf);
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      tl.kill();
+      controller?.dispose();
     };
   }, []);
 
@@ -326,53 +231,80 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       ref={rootRef}
       className="mpro9-intro"
       role="status"
-      aria-label="MPRO 9 intro"
+      aria-label="MPRO 9 brand reveal"
       aria-live="polite"
     >
-      <div ref={paperRef} className="mpro9-intro__paper" aria-hidden="true">
-        <svg
-          className="mpro9-intro__curves"
-          viewBox="0 0 1440 960"
-          preserveAspectRatio="none"
-        >
-          {PAPER_STROKES.map((d, idx) => (
-            <path
-              key={idx}
-              d={d}
-              stroke="#ffffff"
-              strokeWidth={1.3 + ((idx * 7) % 25) / 10}
-              strokeOpacity={0.58 + ((idx * 3) % 27) / 100}
-              fill="none"
-              strokeLinecap="round"
-            />
-          ))}
-        </svg>
+      <div ref={backdropRef} className="mpro9-intro__backdrop" aria-hidden="true">
+        <div className="mpro9-intro__vignette" />
+        <div ref={flashGlowRef} className="mpro9-intro__flash-glow" />
+        <div ref={flashBeamRef} className="mpro9-intro__flash-beam" />
+        <div ref={seamFlashRef} className="mpro9-intro__seam-flash" />
       </div>
 
-      <main className="mpro9-intro__stage">
-        <div ref={rowRef} className="mpro9-intro__row" aria-label="MPRO 9">
-          <span ref={leftWordRef} className="mpro9-intro__word">
-            
-          </span>
+      <canvas ref={canvasRef} className="mpro9-intro__canvas" aria-hidden="true" />
 
-          <div ref={pillRef} className="mpro9-intro__pill">
-            <div ref={logoWrapRef} className="mpro9-intro__logo-wrap">
-              <img
-                ref={logoRef}
-                src="/mpro9-intro-logo.png"
-                alt="MPRO 9 company logo"
-                draggable={false}
-              />
+      {webglFallback && (
+        <div ref={fallbackNineRef} className="mpro9-intro__fallback-nine" aria-hidden="true">
+          <svg viewBox="0 0 220 280" fill="none">
+            <defs>
+              <linearGradient id="mpro9-metal-9" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#F1F5F9" />
+                <stop offset="45%" stopColor="#94A3B8" />
+                <stop offset="72%" stopColor="#2F63FF" />
+                <stop offset="100%" stopColor="#D2DBE6" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M110 24C61 24 26 58 26 105c0 46 34 79 81 79 18 0 34-5 47-14l-52 86h54l44-76c11-20 18-45 18-75 0-48-42-81-108-81Zm0 118c-22 0-38-15-38-37s16-38 38-38 38 16 38 38-16 37-38 37Z"
+              fill="url(#mpro9-metal-9)"
+              stroke="#38BDF8"
+              strokeWidth="2.5"
+            />
+          </svg>
+        </div>
+      )}
+
+      <div className="mpro9-intro__stage">
+        <div ref={logoStageRef} className="mpro9-intro__brand" aria-label="MPRO 9">
+          <div className="mpro9-intro__lockup">
+            <img
+              src="/mpro9-intro-logo.png"
+              alt="MPRO 9 emblem"
+              className="mpro9-intro__emblem"
+              draggable={false}
+            />
+            <div className="mpro9-intro__wordmark-group" dir="ltr">
+              <svg
+                viewBox="0 0 218 40"
+                className="mpro9-intro__wordmark"
+                role="img"
+                aria-label="MPRO 9"
+              >
+                <defs>
+                  <linearGradient id="mpro9-titanium-type" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FFFFFF" />
+                    <stop offset="48%" stopColor="#DCE6F2" />
+                    <stop offset="100%" stopColor="#94A3B8" />
+                  </linearGradient>
+                </defs>
+                <g fill="url(#mpro9-titanium-type)">
+                  <path d="M2 38V3l19 16L40 3v35h-8.5V18.5L21 27.5l-10.5-9V38H2Z" />
+                  <path d="M49 38V4h15.5c8.4 0 13.8 4.8 13.8 12s-5.4 12-13.8 12H57.5v10H49Zm8.5-17.2h6.4c3.8 0 6-1.8 6-4.8s-2.2-4.8-6-4.8h-6.4v9.6Z" />
+                  <path d="M84 38V4h15.8c8.3 0 13.5 4.5 13.5 11.4 0 5.1-2.8 8.7-7.4 10.2L114.8 38h-9.6l-7.7-11.2h-5V38H84Zm8.5-18.2h6.6c3.7 0 5.8-1.6 5.8-4.4s-2.1-4.3-5.8-4.3h-6.6v8.7Z" />
+                  <path d="M138.5 38.8c-10.7 0-18.3-7.4-18.3-17.8S127.8 3.2 138.5 3.2s18.3 7.4 18.3 17.8-7.6 17.8-18.3 17.8Zm0-7.7c5.8 0 9.6-4.3 9.6-10.1s-3.8-10.1-9.6-10.1-9.6 4.3-9.6 10.1 3.8 10.1 9.6 10.1Z" />
+                  <path d="M189 38h-9.4l8.8-11.4c-1.4.5-3 .7-4.5.7-7.2 0-12.5-5-12.5-11.9 0-7.1 5.6-12.2 13.5-12.2 7.8 0 13.4 5.1 13.4 12.2 0 3.7-1.5 7.4-4.2 11.1L189 38Zm-4.1-17.6c3.1 0 5.2-2.1 5.2-5s-2.1-5-5.2-5-5.2 2.1-5.2 5 2.1 5 5.2 5Z" />
+                </g>
+              </svg>
+              <div className="mpro9-intro__accent-bar" aria-hidden="true" />
+              <span className="mpro9-intro__tagline">ENGINEERING A CIRCULAR FUTURE</span>
             </div>
-            <div ref={hairlineRef} className="mpro9-intro__hairline" aria-hidden="true" />
           </div>
 
-          <span ref={rightWordRef} className="mpro9-intro__word">
-            
-          </span>
+          <div className="mpro9-intro__sheen-mask" aria-hidden="true">
+            <div ref={sheenRef} className="mpro9-intro__sheen" />
+          </div>
         </div>
-
-      </main>
+      </div>
     </div>
   );
 }
