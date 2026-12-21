@@ -92,7 +92,8 @@ export function createEntranceWorld(canvas: HTMLCanvasElement, mobile: boolean):
   };
 
   const clip = (cur: PillRect) => {
-    const radius = (Math.min(cur.w, cur.h) / 2) * (1 - diveK);
+    const full = cur.w >= view.W && cur.h >= view.H;
+    const radius = full ? 0 : (Math.min(cur.w, cur.h) / 2) * (1 - diveK);
     canvas.style.clipPath = `inset(${cur.y}px ${view.W - cur.x - cur.w}px ${view.H - cur.y - cur.h}px ${cur.x}px round ${radius}px)`;
   };
 

@@ -50,6 +50,7 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
   const hairlineRef = useRef<HTMLDivElement>(null);
   const logoWrapRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
+  const flashRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,6 +65,8 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       const hairline = hairlineRef.current;
       const logoWrap = logoWrapRef.current;
       const logo = logoRef.current;
+      const flash = flashRef.current;
+      const rings = Array.from(root?.querySelectorAll<HTMLElement>(".mpro9-intro__ring") ?? []);
 
       if (
         !root ||
@@ -74,7 +77,8 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         !pill ||
         !hairline ||
         !logoWrap ||
-        !logo
+        !logo ||
+        !flash
       ) {
         return;
       }
@@ -272,7 +276,6 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
       glide(leftWord, -1);
       glide(rightWord, 1);
 
-      const target = document.querySelector<HTMLElement>("[data-entrance-pill]")?.getBoundingClientRect();
       const from = pill.getBoundingClientRect();
       const spacer = document.createElement("div");
       spacer.style.cssText = `flex:none;width:${from.width}px;height:${from.height}px`;
@@ -286,30 +289,89 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         margin: "0",
       });
       pill.getAnimations().forEach((animation) => animation.cancel());
-      const MORPH_MS = 1150;
+
+      // The logo backs off, then rushes the viewer until it fills the glass.
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const hit = (Math.max(vw, vh) * 0.92) / logoWrap.offsetWidth;
+      const LUNGE_MS = 860;
+      animateEl(
+        pill,
+        [
+          { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: "999px", offset: 0 },
+          { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: "999px", offset: 0.34, easing: "cubic-bezier(.7, 0, .9, .4)" },
+          { left: "0px", top: "0px", width: `${vw}px`, height: `${vh}px`, borderRadius: "0px", offset: 1 },
+        ],
+        { duration: LUNGE_MS },
+      );
+      await animateEl(
+        logoWrap,
+        [
+          { opacity: 1, transform: "scale(1)", offset: 0, easing: "cubic-bezier(.3, 0, .3, 1)" },
+          { opacity: 1, transform: "scale(0.84)", offset: 0.34, easing: "cubic-bezier(.8, 0, 1, .5)" },
+          { opacity: 1, transform: `scale(${hit})`, offset: 1 },
+        ],
+        { duration: LUNGE_MS },
+      );
+      if (cancelled) return;
+
+      // Impact: the frame jolts and a shockwave runs out from the centre.
+      const IMPACT_MS = 420;
+      const jolt = Math.max(6, vw * 0.006);
+      animateEl(
+        pill,
+        [
+          { transform: "scale(1.035)" },
+          { transform: "scale(1)" },
+        ],
+        { duration: IMPACT_MS, easing: "cubic-bezier(.2, 1.4, .4, 1)" },
+      );
+      rings.forEach((ring, index) =>
+        animateEl(
+          ring,
+          [
+            { opacity: 0.9, transform: "translate(-50%,-50%) scale(0.15)" },
+            { opacity: 0, transform: "translate(-50%,-50%) scale(1)" },
+          ],
+          { duration: 900, delay: index * 130, easing: "cubic-bezier(.16, 1, .3, 1)" },
+        ),
+      );
+      animateEl(flash, [{ opacity: 0.55 }, { opacity: 0 }], { duration: 380, easing: "ease-out" });
+      await animateEl(
+        logoWrap,
+        [
+          { transform: `translate(0,0) scale(${hit * 1.05})` },
+          { transform: `translate(${-jolt}px,${jolt * 0.6}px) scale(${hit * 0.97})`, offset: 0.22 },
+          { transform: `translate(${jolt * 0.7}px,${-jolt * 0.4}px) scale(${hit * 1.01})`, offset: 0.48 },
+          { transform: `translate(${-jolt * 0.3}px,${jolt * 0.2}px) scale(${hit})`, offset: 0.74 },
+          { transform: `translate(0,0) scale(${hit})` },
+        ],
+        { duration: IMPACT_MS, easing: "linear" },
+      );
+      if (cancelled) return;
+
+      // The glass gives way from the point of impact and the world behind takes over.
+      callbacks.current.onReveal();
+      const THROUGH_MS = 900;
+      const reach = Math.hypot(vw, vh) / 2 + 40;
+      root.classList.add("is-opening");
       animateEl(
         logoWrap,
         [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(0.86)", offset: 0.45 },
-          { opacity: 0, transform: "scale(0.86)" },
+          { opacity: 1, transform: `scale(${hit})` },
+          { opacity: 0, transform: `scale(${hit * 1.9})` },
         ],
-        { duration: MORPH_MS, easing: "cubic-bezier(.4, 0, .2, 1)" },
+        { duration: THROUGH_MS * 0.7, easing: "cubic-bezier(.5, 0, .8, .6)" },
       );
-      if (target) {
-        await animateEl(
-          pill,
-          [
-            { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
-            { left: `${target.left}px`, top: `${target.top}px`, width: `${target.width}px`, height: `${target.height}px` },
-          ],
-          { duration: MORPH_MS, easing: "cubic-bezier(.77, 0, .18, 1)" },
-        );
-      }
-      if (cancelled) return;
-
-      callbacks.current.onReveal();
-      await animateEl(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: "ease-out" });
+      await animateEl(
+        root,
+        [
+          { "--mpro9-hole": "0px", opacity: 1, offset: 0 } as Keyframe,
+          { opacity: 1, offset: 0.6 },
+          { "--mpro9-hole": `${reach}px`, opacity: 0, offset: 1 } as Keyframe,
+        ],
+        { duration: THROUGH_MS, easing: "cubic-bezier(.6, 0, .3, 1)" },
+      );
       if (!cancelled) callbacks.current.onDone();
     };
 
@@ -373,6 +435,9 @@ export default function Mpro9Intro({ onReveal, onDone }: { onReveal: () => void;
         </div>
 
       </main>
+      <div className="mpro9-intro__ring" aria-hidden="true" />
+      <div className="mpro9-intro__ring" aria-hidden="true" />
+      <div ref={flashRef} className="mpro9-intro__flash" aria-hidden="true" />
     </div>
   );
 }
