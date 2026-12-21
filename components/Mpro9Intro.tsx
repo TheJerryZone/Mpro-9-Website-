@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { createThe9Scene, type The9Controller } from "./entrance/the9Scene";
 
@@ -22,7 +22,6 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
   const fallbackNineRef = useRef<HTMLDivElement>(null);
   const logoStageRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
-  const [webglFallback, setWebglFallback] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -31,10 +30,11 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
     const flashBeam = flashBeamRef.current;
     const flashGlow = flashGlowRef.current;
     const seamFlash = seamFlashRef.current;
+    const fallbackNine = fallbackNineRef.current;
     const logoStage = logoStageRef.current;
     const sheen = sheenRef.current;
 
-    if (!root || !backdrop || !canvas || !flashBeam || !flashGlow || !seamFlash || !logoStage || !sheen) {
+    if (!root || !backdrop || !canvas || !flashBeam || !flashGlow || !seamFlash || !fallbackNine || !logoStage || !sheen) {
       return;
     }
 
@@ -67,7 +67,7 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
     try {
       controller = createThe9Scene(canvas, isMobile);
     } catch {
-      setWebglFallback(true);
+      controller = null;
     }
 
     const onResize = () => controller?.resize();
@@ -155,11 +155,12 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
       // PHASE 3: 1.50s - 2.30s — 3D 9 -> Official MPRO 9 Logo + Metallic Sweep
       // =======================================================================
       tl.to(s, { morphToLogo: 1, duration: 0.36, ease: "power3.in" }, 1.50);
-    } else if (fallbackNineRef.current) {
+    } else {
       // Crisp metallic 2D/3D fallback when WebGL is unavailable
-      gsap.set(fallbackNineRef.current, { opacity: 0, scale: 1.32, rotation: -12 });
-      tl.to(fallbackNineRef.current, { opacity: 1, scale: 1, rotation: 0, duration: 0.78, ease: "power4.out" }, 0.56)
-        .to(fallbackNineRef.current, { opacity: 0, scale: 0.76, duration: 0.3, ease: "power3.in" }, 1.50);
+      fallbackNine.style.display = "grid";
+      gsap.set(fallbackNine, { opacity: 0, scale: 1.32, rotation: -12 });
+      tl.to(fallbackNine, { opacity: 1, scale: 1, rotation: 0, duration: 0.78, ease: "power4.out" }, 0.56)
+        .to(fallbackNine, { opacity: 0, scale: 0.76, duration: 0.24, ease: "power3.in" }, 1.48);
     }
 
     // Handoff seam flash + Official MPRO 9 Logo reveal (1.50s - 2.30s)
@@ -243,26 +244,29 @@ export default function Mpro9Intro({ onReveal, onDone }: Mpro9IntroProps) {
 
       <canvas ref={canvasRef} className="mpro9-intro__canvas" aria-hidden="true" />
 
-      {webglFallback && (
-        <div ref={fallbackNineRef} className="mpro9-intro__fallback-nine" aria-hidden="true">
-          <svg viewBox="0 0 220 280" fill="none">
-            <defs>
-              <linearGradient id="mpro9-metal-9" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#F1F5F9" />
-                <stop offset="45%" stopColor="#94A3B8" />
-                <stop offset="72%" stopColor="#2F63FF" />
-                <stop offset="100%" stopColor="#D2DBE6" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M110 24C61 24 26 58 26 105c0 46 34 79 81 79 18 0 34-5 47-14l-52 86h54l44-76c11-20 18-45 18-75 0-48-42-81-108-81Zm0 118c-22 0-38-15-38-37s16-38 38-38 38 16 38 38-16 37-38 37Z"
-              fill="url(#mpro9-metal-9)"
-              stroke="#38BDF8"
-              strokeWidth="2.5"
-            />
-          </svg>
-        </div>
-      )}
+      <div
+        ref={fallbackNineRef}
+        className="mpro9-intro__fallback-nine"
+        style={{ display: "none" }}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 220 280" fill="none">
+          <defs>
+            <linearGradient id="mpro9-metal-9" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#F1F5F9" />
+              <stop offset="45%" stopColor="#94A3B8" />
+              <stop offset="72%" stopColor="#2F63FF" />
+              <stop offset="100%" stopColor="#D2DBE6" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M110 24C61 24 26 58 26 105c0 46 34 79 81 79 18 0 34-5 47-14l-52 86h54l44-76c11-20 18-45 18-75 0-48-42-81-108-81Zm0 118c-22 0-38-15-38-37s16-38 38-38 38 16 38 38-16 37-38 37Z"
+            fill="url(#mpro9-metal-9)"
+            stroke="#38BDF8"
+            strokeWidth="2.5"
+          />
+        </svg>
+      </div>
 
       <div className="mpro9-intro__stage">
         <div ref={logoStageRef} className="mpro9-intro__brand" aria-label="MPRO 9">
