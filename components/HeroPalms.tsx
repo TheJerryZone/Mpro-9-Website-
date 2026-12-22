@@ -245,9 +245,7 @@ export default function HeroPalms() {
           arrivalDone = true;
         });
     };
-    const gated = () => document.documentElement.classList.contains("mpro9-gate");
-    const tryArrival = (event?: Event) => {
-      if (!event && gated()) return;
+    const tryArrival = () => {
       if (video.readyState >= 3) startArrival();
       else video.addEventListener("canplay", startArrival, { once: true });
     };
@@ -329,7 +327,6 @@ export default function HeroPalms() {
     window.addEventListener("pageshow", readScroll);
     window.addEventListener("scroll", readScroll, { passive: true });
     mq.addEventListener("change", onMedia);
-    window.addEventListener("mpro9-entrance-done", tryArrival);
     chooseFraming();
     readScroll();
     tryArrival();
@@ -343,7 +340,6 @@ export default function HeroPalms() {
       window.removeEventListener("pageshow", readScroll);
       window.removeEventListener("scroll", readScroll);
       mq.removeEventListener("change", onMedia);
-      window.removeEventListener("mpro9-entrance-done", tryArrival);
       video.removeEventListener("canplay", startArrival);
       arriving = false;
       video.pause();
