@@ -62,7 +62,7 @@ export default function PrivacyPolicyPage() {
             <div className="rounded-2xl border border-lime/20 bg-lime/5 p-5 text-paper">
               <p className="font-bold text-lime">Dubai Office</p>
               <p className="mt-2">IFZA Business Park, Dubai Digital Park (DDP),<br />P.O. Box 342001, Dubai, United Arab Emirates.</p>
-              <p className="mt-3"><strong>Email:</strong> <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.com">info@mpro9.com</a><br /><strong>Telephone:</strong> +971 54 420 4949</p>
+              <p className="mt-3"><strong>Email:</strong> <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.ae">info@mpro9.ae</a><br /><strong>Telephone:</strong> +971 54 420 4949</p>
             </div>
             <p>For privacy-related enquiries, please use the contact details above and mark your communication "Privacy Request".</p>
             <p>The exact UAE-registered legal entity responsible for the website and relevant data processing should be identified in the final published version of this policy.</p>
@@ -146,14 +146,14 @@ export default function PrivacyPolicyPage() {
           <PolicySection number="13" title="Your Privacy Rights">
             <p>Subject to applicable law, you may have rights to:</p>
             <PolicyList items={["Request information about how your personal data is processed.", "Request access to your personal data.", "Request correction of inaccurate or incomplete information.", "Request deletion of personal data where legally applicable.", "Request restriction of certain processing activities.", "Object to certain processing activities where applicable.", "Withdraw consent where processing is based on consent.", "Request a copy of personal data in a legally applicable format.", "Submit a complaint to the relevant competent authority."]} />
-            <p>To exercise your rights, contact us at <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.com">info@mpro9.com</a> with the subject line "Privacy Request".</p>
+            <p>To exercise your rights, contact us at <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.ae">info@mpro9.ae</a> with the subject line "Privacy Request".</p>
             <p>We may need to verify your identity before responding. Some requests may be limited by legal, contractual or regulatory obligations.</p>
           </PolicySection>
 
           <PolicySection number="14" title="Marketing and Business Communications">
             <p>We may contact business representatives in connection with enquiries, consultations, proposals and existing business relationships.</p>
             <p>Where marketing communications require consent or another specific legal basis, we will obtain or rely on the appropriate lawful basis.</p>
-            <p>You may request that we stop sending optional marketing communications by contacting us at <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.com">info@mpro9.com</a>.</p>
+            <p>You may request that we stop sending optional marketing communications by contacting us at <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.ae">info@mpro9.ae</a>.</p>
             <p>Any request to stop marketing communications will not affect service-related or legally necessary communications.</p>
           </PolicySection>
 
@@ -178,7 +178,7 @@ export default function PrivacyPolicyPage() {
             <div className="rounded-2xl border border-orange/25 bg-orange/5 p-5 text-paper">
               <p className="font-bold text-orange">MPRO 9 – Dubai, United Arab Emirates</p>
               <p className="mt-2">IFZA Business Park, Dubai Digital Park (DDP),<br />P.O. Box 342001, Dubai, UAE.</p>
-              <p className="mt-3"><strong>Email:</strong> <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.com">info@mpro9.com</a><br /><strong>Phone:</strong> +971 54 420 4949</p>
+              <p className="mt-3"><strong>Email:</strong> <a className="text-orange underline underline-offset-4" href="mailto:info@mpro9.ae">info@mpro9.ae</a><br /><strong>Phone:</strong> +971 54 420 4949</p>
             </div>
             <p>Please use the subject line "Privacy Request" for privacy-related communications.</p>
           </PolicySection>
@@ -190,7 +190,7 @@ export default function PrivacyPolicyPage() {
           <div className="rounded-2xl border border-lime/20 bg-lime/5 p-5 text-sm text-silver">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-lime">Privacy request</p>
             <p className="mt-3 leading-6">For access, correction, deletion or other privacy questions, contact our team directly.</p>
-            <a href="mailto:info@mpro9.com?subject=Privacy%20Request" className="mt-4 inline-flex rounded-full bg-orange px-4 py-2 text-xs font-bold text-[#08090d] transition hover:bg-[#ffb067]" style={{ color: "#000000" }}>Email MPRO 9</a>
+            <a href="mailto:info@mpro9.ae?subject=Privacy%20Request" className="mt-4 inline-flex rounded-full bg-orange px-4 py-2 text-xs font-bold text-[#08090d] transition hover:bg-[#ffb067]" style={{ color: "#000000" }}>Email MPRO 9</a>
           </div>
         </aside>
       </div>

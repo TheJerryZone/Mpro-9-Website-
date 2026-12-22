@@ -18,17 +18,22 @@ function HeroLoadingFallback() {
             <span>MPRO9</span>
           </div>
           <h1
-            className="text-4xl font-bold leading-[1.03] text-white sm:text-5xl lg:text-[4rem]"
+            className="text-4xl font-extrabold leading-[1.02] text-white sm:text-5xl lg:text-[4.25rem]"
             style={{
               fontFamily: '"Archivo Variable", "Manrope Variable", sans-serif',
-              fontVariationSettings: '"wdth" 114, "wght" 780',
-              letterSpacing: "-0.025em",
+              fontVariationSettings: '"wdth" 116, "wght" 850',
+              letterSpacing: "-0.022em",
             }}
           >
-            Engineering a Sustainable Future
+            <span className="hjp-c1">Engineering a</span>{" "}
+            <span className="hjp-c2">Sustainable</span>{" "}
+            <span className="hjp-c3">Future</span>
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-200 sm:text-lg">
-            Turning Waste into Environmental and Economic Value. We unite industrial automation, robotics, optical vision AI, and operational software for governments and enterprises.
+            <span className="font-semibold text-[#f8fafc]">Turning Waste</span>{" "}
+            <span className="font-semibold text-[#f8fafc]">into Environmental</span>{" "}
+            <span className="font-semibold text-[#f29f58]">and Economic Value.</span>{" "}
+            We unite industrial automation, robotics, optical vision AI, and operational software for governments and enterprises.
           </p>
         </div>
       </div>

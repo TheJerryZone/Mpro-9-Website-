@@ -91,9 +91,9 @@ export default function Footer() {
           <Link className="navlink footer-interactive footer-hover-green" href="/privacy-policy">
             {t("Privacy Policy", "سياسة الخصوصية")}
           </Link>
-          <a className="navlink footer-interactive footer-hover-orange" href="https://mpro9.com/legal.html#terms" target="_blank" rel="noopener noreferrer">
+          <Link className="navlink footer-interactive footer-hover-orange" href="/terms-and-conditions">
             {t("Terms & Conditions", "الشروط والأحكام")}
-          </a>
+          </Link>
         </p>
       </div>
     </footer>
