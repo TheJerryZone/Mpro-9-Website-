@@ -9,14 +9,14 @@ export const TEAM = `${site}/assets/images/common/about1.webp`;
 export const contact = {
   email: "info@mpro9.ae",
   uae: "+971 54 420 4949",
-  india: ["+971 52 186 4999", "+91 90715 09510"],
+  india: ["+971 52 186 4999"],
   dubai: t(
     "IFZA Business Park, Dubai Digital Park (DDP), P.O. Box 342001, Dubai, UAE",
     "مجمع إيفزا للأعمال، دبي ديجيتال بارك (DDP)، ص.ب 342001، دبي، الإمارات"
   ),
   mysuru: t(
-    "MPRO 9 Pvt. Ltd., #957/1A, New No. CH 29/1A, 3rd Main Sheshadri Iyer Road, Lakshmipuram, Mysuru 570 004, India",
-    "‎#957/1A، الشارع الرئيسي الثالث، طريق شيشادري آير، لاكشميبورام، ميسور 570 004، الهند"
+    "MPRO 9 Pvt. Ltd., #1256, Krishnaraja Road, 2nd Cross, Krishnamurthy Puram, Mysuru - 570004, India",
+    "‎#1256، طريق كريشناراجا، التقاطع الثاني، كرشنامورثي بورام، ميسور - 570004، الهند"
   ),
   social: [
     ["LinkedIn", "https://www.linkedin.com/company/m-pro9-pvt-ltd/"],
