@@ -58,7 +58,7 @@ export default function PrivacyPolicyPage() {
           </PolicySection>
 
           <PolicySection number="02" title="Who We Are">
-            <p>MPRO 9 operates from its Global Headquarters in Dubai, United Arab Emirates, with an India-based operations and engineering hub.</p>
+            <p>MPRO 9 operates from its Global Headquarters in Dubai, United Arab Emirates.</p>
             <div className="rounded-2xl border border-lime/20 bg-lime/5 p-5 text-paper">
               <p className="font-bold text-lime">Dubai Office</p>
               <p className="mt-2">IFZA Business Park, Dubai Digital Park (DDP),<br />P.O. Box 342001, Dubai, United Arab Emirates.</p>
@@ -121,12 +121,12 @@ export default function PrivacyPolicyPage() {
           <PolicySection number="09" title="Sharing and Disclosure of Information">
             <p>We do not sell personal information as a business activity.</p>
             <p>We may share information with the following categories of recipients where necessary and legally permitted:</p>
-            <PolicyList items={["Our authorised employees and business representatives.", "Our UAE and India operational teams.", "Website hosting and infrastructure providers.", "Cloud storage and technology providers.", "Analytics and website service providers, where enabled.", "Professional advisers, auditors and legal representatives.", "Consultants, contractors and project partners involved in delivering agreed services.", "Government authorities, regulators or law enforcement agencies where legally required."]} />
+            <PolicyList items={["Our authorised employees and business representatives.", "Our UAE operational teams.", "Website hosting and infrastructure providers.", "Cloud storage and technology providers.", "Analytics and website service providers, where enabled.", "Professional advisers, auditors and legal representatives.", "Consultants, contractors and project partners involved in delivering agreed services.", "Government authorities, regulators or law enforcement agencies where legally required."]} />
             <p>Where third parties process personal information on our behalf, we will take appropriate steps to ensure that relevant confidentiality and data protection obligations are addressed.</p>
           </PolicySection>
 
           <PolicySection number="10" title="International Data Transfers">
-            <p>MPRO 9 operates across the UAE and India.</p>
+            <p>MPRO 9 operates from the UAE.</p>
             <p>Depending on the nature of a business enquiry, project or service, information may be accessed or processed by authorised personnel or service providers in countries outside the UAE.</p>
             <p>Where personal data is transferred internationally, we will take appropriate measures required under applicable UAE data protection legislation, including applicable requirements relating to cross-border transfers and safeguards.</p>
           </PolicySection>

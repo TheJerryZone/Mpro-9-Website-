@@ -4,7 +4,7 @@ import View from "../components/views/Home";
 export const metadata: Metadata = {
   title: { absolute: "MPRO 9 | Engineering a Circular Future" },
   description:
-    "Turning Waste into Environmental and Economic Value. Circular economy solutions, WASTRAQ environmental intelligence, Net Zero advisory and recovery engineering from Dubai and Mysuru.",
+    "Turning Waste into Environmental and Economic Value. Circular economy solutions, WASTRAQ environmental intelligence, Net Zero advisory and recovery engineering from Dubai.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "MPRO 9 | Engineering a Circular Future",

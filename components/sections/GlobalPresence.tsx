@@ -5,10 +5,9 @@ import { contact } from "../../lib/content";
 import { Btn, H } from "../ui";
 import { IconArrow } from "../Icons";
 
-type MapMode = "global" | "corridor" | "dubai" | "mysuru";
+type MapMode = "global" | "dubai";
 
 const DUBAI = { lat: 25.118, lon: 55.382 };
-const MYSURU = { lat: 12.3016, lon: 76.6476 };
 
 function projectMercator(lat: number, lon: number, zoom: number) {
   const size = 256 * Math.pow(2, zoom);
@@ -26,31 +25,24 @@ function RealGlobalMap({
   onSelectHub,
 }: {
   mode: MapMode;
-  hoveredHub: "dubai" | "mysuru" | null;
-  onHoverHub: (hub: "dubai" | "mysuru" | null) => void;
-  onSelectHub: (hub: "dubai" | "mysuru") => void;
+  hoveredHub: "dubai" | null;
+  onHoverHub: (hub: "dubai" | null) => void;
+  onSelectHub: (hub: "dubai") => void;
 }) {
   const t = useT();
   const [tileErrors, setTileErrors] = useState(0);
 
-  const zoom = mode === "global" ? 2 : mode === "corridor" ? 4 : 13;
+  const zoom = mode === "global" ? 2 : 13;
   const dPos = projectMercator(DUBAI.lat, DUBAI.lon, zoom);
-  const mPos = projectMercator(MYSURU.lat, MYSURU.lon, zoom);
 
   const viewW = mode === "global" ? 1024 : 840;
   const viewH = mode === "global" ? 560 : 480;
 
   let offsetX = Math.round(dPos.size / 2 - viewW / 2);
   let offsetY = Math.round(dPos.size / 2 - viewH / 2);
-  if (mode === "corridor") {
-    offsetX = Math.round((dPos.x + mPos.x) / 2 - viewW / 2);
-    offsetY = Math.round((dPos.y + mPos.y) / 2 - viewH / 2);
-  } else if (mode === "dubai") {
+  if (mode === "dubai") {
     offsetX = Math.round(dPos.x - viewW / 2);
     offsetY = Math.round(dPos.y - viewH / 2);
-  } else if (mode === "mysuru") {
-    offsetX = Math.round(mPos.x - viewW / 2);
-    offsetY = Math.round(mPos.y - viewH / 2);
   }
 
   const maxTile = Math.pow(2, zoom) - 1;
@@ -59,7 +51,7 @@ function RealGlobalMap({
   const minTy = Math.max(0, Math.floor(offsetY / 256));
   const maxTy = Math.min(maxTile, Math.floor((offsetY + viewH) / 256));
 
-  const isStreet = mode === "dubai" || mode === "mysuru";
+  const isStreet = mode === "dubai";
   const tiles: { tx: number; ty: number; leftPct: number; topPct: number; wPct: number; hPct: number; url: string }[] = [];
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
@@ -79,11 +71,7 @@ function RealGlobalMap({
 
   const dx = ((dPos.x - offsetX) / viewW) * 100;
   const dy = ((dPos.y - offsetY) / viewH) * 100;
-  const mx = ((mPos.x - offsetX) / viewW) * 100;
-  const my = ((mPos.y - offsetY) / viewH) * 100;
-
-  const showDubai = mode === "global" || mode === "corridor" || mode === "dubai";
-  const showMysuru = mode === "global" || mode === "corridor" || mode === "mysuru";
+  const showDubai = mode === "global" || mode === "dubai";
 
   return (
     <div
@@ -121,28 +109,10 @@ function RealGlobalMap({
       {tileErrors > 4 && (
         <div className="absolute inset-0 grid place-items-center bg-[#080F20] p-6 text-center text-xs text-silver">
           {t(
-            "Offline map fallback · Dubai HQ (25.12° N, 55.38° E) · Mysuru Ops (12.30° N, 76.65° E).",
-            "وضع الخريطة دون اتصال · دبي (25.12° شمالاً، 55.38° شرقاً) · ميسور (12.30° شمالاً، 76.65° شرقاً)."
+            "Offline map fallback · Dubai HQ (25.12° N, 55.38° E).",
+            "وضع الخريطة دون اتصال · دبي (25.12° شمالاً، 55.38° شرقاً)."
           )}
         </div>
-      )}
-
-      {showDubai && showMysuru && (
-        <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d={`M ${dx} ${dy} Q ${(dx + mx) / 2} ${Math.min(dy, my) - 8} ${mx} ${my}`}
-            fill="none"
-            stroke="#69B85A"
-            strokeOpacity="0.65"
-            strokeWidth="0.45"
-            strokeDasharray="1.5 1.2"
-          />
-        </svg>
       )}
 
       {showDubai && (
@@ -170,31 +140,6 @@ function RealGlobalMap({
         </button>
       )}
 
-      {showMysuru && (
-        <button
-          type="button"
-          onMouseEnter={() => onHoverHub("mysuru")}
-          onMouseLeave={() => onHoverHub(null)}
-          onFocus={() => onHoverHub("mysuru")}
-          onBlur={() => onHoverHub(null)}
-          onClick={() => onSelectHub("mysuru")}
-          style={{ left: `${mx}%`, top: `${my}%` }}
-          className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 focus-visible:outline-none"
-          aria-label="Mysuru, India — India Operations"
-        >
-          <span
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-freshgreen/30 transition-all duration-300 ${
-              hoveredHub === "mysuru" ? "h-12 w-12" : "h-7 w-7 group-hover:h-11 group-hover:w-11"
-            }`}
-            aria-hidden="true"
-          />
-          <span className="relative mx-auto block h-4 w-4 rounded-full border-2 border-paper bg-freshgreen shadow-md transition-transform duration-300 group-hover:scale-125" />
-          <span className="mt-2 block whitespace-nowrap rounded-full border border-freshgreen/50 bg-[#05070B]/92 px-2.5 py-0.5 font-mono text-[10px] font-bold text-paper shadow-md">
-            MYSURU, INDIA · OPS
-          </span>
-        </button>
-      )}
-
       <div className="pointer-events-none absolute bottom-2 end-2 rounded-md bg-[#05070B]/85 px-2 py-0.5 text-[9px] text-silver/80">
         Esri Map Tiles (Keyless)
       </div>
@@ -205,16 +150,10 @@ function RealGlobalMap({
 export default function GlobalPresence({ embedded = false }: { embedded?: boolean }) {
   const { lang } = useLang();
   const t = useT();
-  const [mode, setMode] = useState<MapMode>("corridor");
-  const [hub, setHub] = useState<"dubai" | "mysuru">("dubai");
-  const [hoveredHub, setHoveredHub] = useState<"dubai" | "mysuru" | null>(null);
+  const [mode, setMode] = useState<MapMode>("global");
+  const [hoveredHub, setHoveredHub] = useState<"dubai" | null>(null);
 
-  const activeFocusHub = hoveredHub ?? hub;
-
-  const selectHub = (target: "dubai" | "mysuru") => {
-    setHub(target);
-    setMode(target);
-  };
+  const selectHub = (target: "dubai") => setMode(target);
 
   const content = (
     <>
@@ -228,8 +167,8 @@ export default function GlobalPresence({ embedded = false }: { embedded?: boolea
         </div>
         <p className="text-base leading-relaxed text-silver">
           {t(
-            "Operating from our Global Headquarters in Dubai, UAE and our India Operations and Engineering Hub in Mysuru, India.",
-            "نعمل من مقرنا العالمي في دبي بالإمارات ومركز العمليات والهندسة في ميسور بالهند."
+            "Operating from our Global Headquarters in Dubai, United Arab Emirates.",
+            "نعمل من مقرنا العالمي في دبي، الإمارات العربية المتحدة."
           )}
         </p>
       </div>
@@ -239,21 +178,13 @@ export default function GlobalPresence({ embedded = false }: { embedded?: boolea
         <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#080F20] p-4 shadow-2xl sm:p-5" dir="ltr">
           <div className="mb-3 flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
             <span className="text-xs font-bold text-paper">
-              {mode === "global"
-                ? "Global Operations Map · Hover markers to inspect hubs"
-                : mode === "corridor"
-                ? "Regional Focus · UAE & India"
-                : mode === "dubai"
-                ? "Dubai HQ · 25.12° N, 55.38° E"
-                : "Mysuru Operations · 12.30° N, 76.65° E"}
+              {mode === "global" ? "Global Operations Map · Dubai HQ" : "Dubai HQ · 25.12° N, 55.38° E"}
             </span>
             <div className="flex w-full flex-wrap justify-start gap-1 rounded-full border border-white/10 bg-[#05070B] p-1 sm:w-auto sm:justify-end" role="group" aria-label={t("Map views", "خيارات الخريطة")}>
               {(
                 [
                   ["global", t("World", "العالم")],
-                  ["corridor", t("UAE & India", "الإمارات والهند")],
                   ["dubai", t("Dubai HQ", "دبي")],
-                  ["mysuru", t("Mysuru Ops", "ميسور")],
                 ] as [MapMode, string][]
               ).map(([m, label]) => (
                 <button
@@ -261,7 +192,6 @@ export default function GlobalPresence({ embedded = false }: { embedded?: boolea
                   type="button"
                   onClick={() => {
                     setMode(m);
-                    if (m === "dubai" || m === "mysuru") setHub(m);
                   }}
                   className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
                     mode === m ? "bg-mproblue text-paper shadow-xs" : "text-silver hover:text-paper"
@@ -288,7 +218,7 @@ export default function GlobalPresence({ embedded = false }: { embedded?: boolea
             onMouseLeave={() => setHoveredHub(null)}
             onClick={() => selectHub("dubai")}
             className={`cursor-pointer rounded-2xl border bg-[#080F20] p-5 transition-all ${
-              activeFocusHub === "dubai"
+              hoveredHub === "dubai" || mode === "dubai"
                 ? "border-mproblue ring-2 ring-mproblue/20 shadow-lg"
                 : "border-white/10 hover:border-white/25"
             }`}
@@ -311,44 +241,6 @@ export default function GlobalPresence({ embedded = false }: { embedded?: boolea
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1 font-semibold text-ice hover:underline"
-              >
-                Google Maps <IconArrow className="h-3 w-3" />
-              </a>
-            </div>
-          </div>
-
-          <div
-            onMouseEnter={() => setHoveredHub("mysuru")}
-            onMouseLeave={() => setHoveredHub(null)}
-            onClick={() => selectHub("mysuru")}
-            className={`cursor-pointer rounded-2xl border bg-[#080F20] p-5 transition-all ${
-              activeFocusHub === "mysuru"
-                ? "border-emerald ring-2 ring-emerald/20 shadow-lg"
-                : "border-white/10 hover:border-white/25"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-emerald/20 px-2.5 py-0.5 text-[11px] font-bold text-freshgreen">
-                {t("India Operations", "عمليات الهند")}
-              </span>
-              <span className="text-[11px] font-semibold text-freshgreen">{t("Inspect map", "عرض الخريطة")}</span>
-            </div>
-            <h3 className="mt-2.5 text-lg font-bold tracking-tight text-paper">{t("Mysuru, India", "ميسور، الهند")}</h3>
-            <p className="mt-1.5 text-sm text-silver">{contact.mysuru[lang]}</p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap gap-3 font-mono font-semibold text-paper" dir="ltr">
-                {contact.india.map((n) => (
-                  <a key={n} href={`tel:${n.replace(/ /g, "")}`} className="hover:text-freshgreen hover:underline">
-                    {n}
-                  </a>
-                ))}
-              </div>
-              <a
-                href={`https://maps.google.com/?q=${encodeURIComponent(contact.mysuru.en)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 font-semibold text-freshgreen hover:underline"
               >
                 Google Maps <IconArrow className="h-3 w-3" />
               </a>

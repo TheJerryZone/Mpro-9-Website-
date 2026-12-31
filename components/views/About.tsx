@@ -462,10 +462,6 @@ export default function About() {
                     <span>{t("Global HQ", "المقر العالمي")}</span>
                     <span className={`${styles.visionMetaValue} font-semibold`}>{t("Dubai, UAE", "دبي، الإمارات")}</span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>{t("Engineering Hub", "مركز الهندسة")}</span>
-                    <span className={`${styles.visionMetaAccent} font-semibold`}>{t("Mysuru, India", "ميسور، الهند")}</span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -595,20 +591,13 @@ export default function About() {
         </ul>
 
         {}
-        <div className="mt-14 grid gap-6 border-t border-black/10 pt-12 lg:grid-cols-2">
-          <div className="surface-card p-6">
+        <div className="mt-14 border-t border-black/10 pt-12">
+          <div className="surface-card max-w-2xl p-6">
             <span className="inline-flex rounded-full bg-sage px-2.5 py-0.5 text-[11px] font-semibold text-forest">
               {t("Global Headquarters", "المقر الرئيسي العالمي")}
             </span>
             <h3 className="mt-3 text-lg font-bold tracking-tight text-ink">{t("Dubai, UAE", "دبي، الإمارات")}</h3>
             <p className="mt-2 text-sm text-ink/75">{contact.dubai[lang]}</p>
-          </div>
-          <div className="surface-card p-6">
-            <span className="inline-flex rounded-full bg-sage px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
-              {t("Engineering & Operations Hub", "مركز الهندسة والعمليات")}
-            </span>
-            <h3 className="mt-3 text-lg font-bold tracking-tight text-ink">{t("Mysuru, India", "ميسور، الهند")}</h3>
-            <p className="mt-2 text-sm text-ink/75">{contact.mysuru[lang]}</p>
           </div>
         </div>
       </Section>

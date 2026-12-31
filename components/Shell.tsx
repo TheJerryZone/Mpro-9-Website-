@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import gsap from "gsap";
@@ -11,11 +11,9 @@ import Footer from "./Footer";
 import Chatbot from "./Chatbot";
 
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const [lang, set] = useState<Lang>("en");
+  const lang: Lang = "en";
   const path = usePathname();
-  const setLang = (l: Lang) => { set(l); try { localStorage.setItem("lang", l); } catch {} };
-  useEffect(() => { try { if (localStorage.getItem("lang") === "ar") set("ar"); } catch {} }, []);
-  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; }, [lang]);
+  const setLang: (l: Lang) => void = () => {};
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -177,7 +175,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const id = setTimeout(refresh, 300);
     const fontsReady = document.fonts?.ready.then(refresh).catch(() => undefined);
     return () => { clearTimeout(id); void fontsReady; ctx.revert(); };
-  }, [path, lang]);
+  }, [path]);
 
   return (
     <LangContext.Provider value={{ lang, setLang }}>

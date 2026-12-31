@@ -280,20 +280,6 @@ export default function ContactView() {
               </div>
             </div>
 
-            <div className="surface-card p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald">
-                {t("Engineering & Operations Hub", "مركز الهندسة والعمليات")}
-              </p>
-              <h3 className="mt-1.5 text-base font-bold text-ink">{t("Mysuru, India", "ميسور، الهند")}</h3>
-              <p className="mt-1.5 text-sm text-ink/75">{contact.mysuru[lang]}</p>
-              <div className="mt-3 flex flex-wrap gap-3 font-mono text-xs font-semibold text-ink" dir="ltr">
-                {contact.india.map((n) => (
-                  <a key={n} href={`tel:${n.replace(/ /g, "")}`} className="hover:text-emerald">
-                    {n}
-                  </a>
-                ))}
-              </div>
-            </div>
           </div>
 
           <form data-choreo="right" noValidate onSubmit={submit} className="surface-card relative max-w-3xl p-5 sm:p-7 lg:justify-self-end">
