@@ -43,7 +43,7 @@ const RULES: [Topic | `service:${string}`, RegExp][] = [
   ["technology", /wastraq|karbantraq|watraq|platform|software|technology|\bapps?\b|تقنية|منصة|برنامج/i],
   ["projects", /project|case stud|\bwork\b|portfolio|مشروع|مشاريع/i],
   ["consult", /consult|\bbook|meeting|quote|price|\bcosts?\b|proposal|استشارة|حجز|سعر|عرض سعر/i],
-  ["contact", /contact|e-?mail|phone|\bcall\b|whatsapp|address|location|office|dubai|india|mysuru|تواصل|هاتف|بريد|عنوان|موقع|دبي|الهند/i],
+  ["contact", /contact|e-?mail|phone|\bcall\b|whatsapp|address|location|office|dubai|تواصل|هاتف|بريد|عنوان|موقع|دبي/i],
   ["services", /service|solution|offer|help|خدمة|خدمات|حلول/i],
   ["about", /about|\bwho\b|company|mission|vision|mpro|من أنتم|(^|\s)عن(\s|$)|رؤية|رسالة/i],
 ];
@@ -270,14 +270,11 @@ export default function Chatbot() {
                 {t("UAE", "الإمارات")}:{" "}
                 <a className="text-orange hover:underline" dir="ltr" href={`tel:${contact.uae.replace(/\s/g, "")}`}>{contact.uae}</a>
               </span>
-              {contact.india.map((n) => (
-                <span key={n}>
-                  {t("India", "الهند")}:{" "}
-                  <a className="text-orange hover:underline" dir="ltr" href={`tel:${n.replace(/\s/g, "")}`}>{n}</a>
-                </span>
-              ))}
+              <span>
+                {t("UAE", "الإمارات")}:{" "}
+                <a className="text-orange hover:underline" dir="ltr" href={`tel:${contact.uaeAlt.replace(/\s/g, "")}`}>{contact.uaeAlt}</a>
+              </span>
               <span>{t("Dubai", "دبي")}: {contact.dubai[lang]}</span>
-              <span>{t("Mysuru", "ميسور")}: {contact.mysuru[lang]}</span>
             </p>
             {links(
               <>

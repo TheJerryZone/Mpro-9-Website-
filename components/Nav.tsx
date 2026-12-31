@@ -23,7 +23,7 @@ type MenuGroup = {
 type Dropdown = "services" | "projects" | null;
 
 export default function Nav() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const t = useT();
   const path = usePathname();
   const [solid, setSolid] = useState(false);
@@ -242,10 +242,6 @@ export default function Nav() {
           </nav>
 
           <Link href="/contact?subject=consultation" className="hidden shrink-0 whitespace-nowrap rounded-full bg-orange px-3.5 py-2 text-xs font-bold leading-none text-ink shadow-sm transition-transform hover:-translate-y-px hover:bg-[#ff9c4c] sm:inline-flex xl:px-4">{t("Book a Consultation", "احجز استشارة")}</Link>
-
-          <div className="flex shrink-0 gap-1 text-xs font-semibold" dir="ltr" role="group" aria-label="Language">
-            {(["en", "ar"] as const).map((language) => <button key={language} type="button" lang={language} onClick={() => setLang(language)} aria-pressed={lang === language} className={`shrink-0 rounded-full px-2.5 py-1.5 leading-none transition-all ${lang === language ? "font-bold text-cyan underline underline-offset-4" : headerSolid ? "text-ink/55 hover:text-ink" : "text-silver hover:text-paper"}`}>{language.toUpperCase()}</button>)}
-          </div>
 
           <button type="button" className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold leading-none lg:hidden ${headerSolid ? "border-black/15 text-ink" : "border-white/25 text-paper"}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? (lang === "ar" ? "إغلاق" : "Close") : lang === "ar" ? "القائمة" : "Menu"}</button>
         </div>

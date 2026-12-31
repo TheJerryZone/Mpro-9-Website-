@@ -59,7 +59,7 @@ export default function TermsAndConditionsPage() {
           </TermsSection>
 
           <TermsSection number="02" title="About MPRO 9">
-            <p>MPRO 9 is based in Dubai, United Arab Emirates, with an operations and engineering hub in India.</p>
+            <p>MPRO 9 is based in Dubai, United Arab Emirates.</p>
             <div className="rounded-2xl border border-lime/20 bg-lime/5 p-5 text-paper">
               <p className="font-bold text-lime">Dubai office</p>
               <p className="mt-2">IFZA Business Park, Dubai Digital Park (DDP)<br />P.O. Box 342001, Dubai, United Arab Emirates</p>

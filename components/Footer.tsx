@@ -49,12 +49,6 @@ export default function Footer() {
             </h3>
             <p className="mt-2 leading-relaxed text-silver">{contact.dubai[lang]}</p>
           </div>
-          <div>
-            <h3 className="text-xs font-bold text-lime">
-              {t("Mysuru, India — Engineering Hub", "ميسور، الهند — مركز الهندسة")}
-            </h3>
-            <p className="mt-2 leading-relaxed text-silver">{contact.mysuru[lang]}</p>
-          </div>
         </div>
 
         <div className="min-w-0 flex flex-col items-start gap-2 text-sm">
@@ -64,7 +58,7 @@ export default function Footer() {
             <a className="navlink footer-interactive footer-hover-green mt-1 max-w-full break-all font-mono font-bold text-paper" href={`mailto:${contact.email}`}>
             {contact.email}
           </a>
-          {[contact.uae, ...contact.india].map((n) => (
+          {[contact.uae, contact.uaeAlt].map((n) => (
             <a key={n} href={tel(n)} dir="ltr" className="footer-interactive footer-hover-orange font-mono text-silver hover:text-paper">
               {n}
             </a>
