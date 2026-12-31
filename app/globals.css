@@ -402,7 +402,7 @@ select {
   .hx-h1 span{display:inline}
   .hx-credit__name{font-size:clamp(20px,6.2vw,32px)}
   .hx-credit__text{font-size:13.5px}
-  .hx-tabs{gap:8px}
+  .hx-tabs{gap:8px;right:max(84px,env(safe-area-inset-right) + 84px)}
   .hx-tabs button{font-size:10px;letter-spacing:.04em}
   .hx-tabs button svg{display:none}
 }

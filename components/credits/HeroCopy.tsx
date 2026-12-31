@@ -5,13 +5,26 @@ import { CREDITS, CREDITS_HREF, CreditIcon } from "./data";
 
 export function CreditTabs({ active, onPick }: { active: number; onPick: (i: number) => void }) {
   return (
-    <div className="hx-tabs" role="tablist" aria-label="Environmental credits">
+    <div
+      className="hx-tabs"
+      role="tablist"
+      aria-label="Environmental credits"
+      onKeyDown={(e) => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = (active + step + CREDITS.length) % CREDITS.length;
+        (e.currentTarget.children[next] as HTMLElement).focus();
+        onPick(next);
+      }}
+    >
       {CREDITS.map((c, i) => (
         <button
           key={c.name}
           type="button"
           role="tab"
           aria-selected={i === active}
+          tabIndex={i === active ? 0 : -1}
           style={{ "--c": c.color, "--n": i } as CSSProperties}
           onClick={() => onPick(i)}
         >
